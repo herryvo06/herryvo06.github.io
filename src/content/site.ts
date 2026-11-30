@@ -454,4 +454,18 @@ export const ui = {
     copyright: "© 2026 Herry Vo",
   },
   notFound: { title: "Nothing biting here.", button: "Back to the surface" },
+  about: {
+    anglerHeading: "The Angler",
+    portraitAlt: "Portrait of Herry Vo",
+    catchLogHeading: "Catch Log",
+    keywordsLabel: "Focus areas",
+  },
+  experience: {
+    now: "Now",
+    before: "Before",
+    advisor: "Advisor:",
+    showDetails: "Show résumé bullets",
+    hideDetails: "Hide résumé bullets",
+    stackLabel: "Stack",
+  },
 };

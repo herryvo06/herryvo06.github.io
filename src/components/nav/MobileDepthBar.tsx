@@ -92,7 +92,12 @@ export default function MobileDepthBar() {
           className="grid h-10 w-10 place-items-center rounded-lg border border-card-border text-ink"
         >
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-            <path d="M2 4.5h14M2 9h14M2 13.5h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            <path
+              d="M2 4.5h14M2 9h14M2 13.5h14"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
           </svg>
         </button>
       </div>
