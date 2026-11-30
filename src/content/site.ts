@@ -468,4 +468,12 @@ export const ui = {
     hideDetails: "Hide résumé bullets",
     stackLabel: "Stack",
   },
+  stack: {
+    groupsLabel: "Tools by group",
+    legendHeavy: "Heavily used",
+    legendRegular: "Regularly used",
+    srHeavy: "heavily used",
+    srRegular: "regularly used",
+    usedIn: "Used in:",
+  },
 };
