@@ -1,5 +1,6 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { site, ui } from "../../content/site";
+import { CAUGHT_EVENT } from "../../lib/events";
 import { useReducedMotion } from "../../lib/useReducedMotion";
 import { iconPosition, poseFor, type NavPose } from "../../lib/scroll";
 import { scrollToSection } from "../../lib/scrollToSection";
@@ -17,6 +18,22 @@ export default function DepthNav() {
   const active = useActiveIndex();
   const iconRef = useRef<HTMLDivElement>(null);
   const [pose, setPose] = useState<NavPose>("perched");
+  // After the Dickson fish is caught, the nav kingfisher holds it for a while (DESIGN.md 8.8).
+  const [holding, setHolding] = useState(false);
+
+  useEffect(() => {
+    let timer: number | undefined;
+    const onCaught = () => {
+      setHolding(true);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setHolding(false), 8000);
+    };
+    window.addEventListener(CAUGHT_EVENT, onCaught);
+    return () => {
+      window.removeEventListener(CAUGHT_EVENT, onCaught);
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   const onFrame = useCallback(
     (frac: number) => {
@@ -86,7 +103,12 @@ export default function DepthNav() {
         className="pointer-events-none absolute right-[31px] w-9 translate-x-1/2 -translate-y-1/2"
         style={{ top: 0 }}
       >
-        <Kingfisher pose={pose} detail="simple" framing="tight" duration={reduced ? 0 : 0.4} />
+        <Kingfisher
+          pose={holding ? "holding" : pose}
+          detail="simple"
+          framing="tight"
+          duration={reduced ? 0 : 0.4}
+        />
       </div>
     </nav>
   );

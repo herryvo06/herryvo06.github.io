@@ -24,6 +24,7 @@ import {
 import { rodPoint, rodTip } from "../art/rodGeometry";
 import { heroUi, site } from "../../content/site";
 import { gsap, useGSAP } from "../../lib/gsap";
+import { CAUGHT_EVENT } from "../../lib/events";
 import { useReducedMotion } from "../../lib/useReducedMotion";
 
 /**
@@ -32,7 +33,6 @@ import { useReducedMotion } from "../../lib/useReducedMotion";
  */
 
 const INTRO_KEY = "insightlake:intro-played";
-export const CAUGHT_EVENT = "insightlake:caught";
 
 const FACT_INTERVAL_MS = 3500;
 const TYPE_MS = 28;
