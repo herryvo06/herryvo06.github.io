@@ -17,6 +17,8 @@ export interface FishPalette {
   fin: string;
   finEdge: string;
   line: string;
+  /** Fin opacity at the base and at the edge; gold fins stay opaque so water does not tint them. */
+  finOpacity?: [number, number];
 }
 
 /** Water palette, lightened, so ordinary fish read as data rather than decoration. */
@@ -49,9 +51,10 @@ export const FISH_PALETTES: Record<FishSpecies | "gold", FishPalette> = {
     back: "#D98A12",
     mid: "#FFC94A",
     belly: "#FFF2C2",
-    fin: "#FFD777",
-    finEdge: "#FFF0B8",
+    fin: "#FFB938",
+    finEdge: "#FFE08A",
     line: "#FFF8DD",
+    finOpacity: [0.95, 0.7],
   },
 };
 
@@ -237,8 +240,12 @@ export function Fish({
           <stop offset="1" stopColor={palette.mid} />
         </linearGradient>
         <linearGradient id={id("fin")} x1="1" y1="0" x2="0" y2="0">
-          <stop offset="0" stopColor={palette.fin} stopOpacity="0.85" />
-          <stop offset="1" stopColor={palette.finEdge} stopOpacity="0.35" />
+          <stop offset="0" stopColor={palette.fin} stopOpacity={palette.finOpacity?.[0] ?? 0.85} />
+          <stop
+            offset="1"
+            stopColor={palette.finEdge}
+            stopOpacity={palette.finOpacity?.[1] ?? 0.35}
+          />
         </linearGradient>
         <linearGradient id={id("rim")} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.5" />
