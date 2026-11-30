@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { DicksonFish } from "../art/DicksonFish";
 import { Fish, type FishSpecies } from "../art/Fish";
 import { GoldenFish } from "../art/GoldenFish";
@@ -71,6 +71,20 @@ const NIBBLE_RANGE = 160;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const fmt = (n: number) => n.toFixed(2);
 
+const SMALL = "(max-width: 1023px)";
+const subscribeSmall = (cb: () => void) => {
+  const mql = window.matchMedia?.(SMALL);
+  mql?.addEventListener("change", cb);
+  return () => mql?.removeEventListener("change", cb);
+};
+/** Below 1024 px the whole lake shows as a panorama under the text instead of filling the screen. */
+const useSmallScreen = () =>
+  useSyncExternalStore(
+    subscribeSmall,
+    () => window.matchMedia?.(SMALL).matches ?? false,
+    () => false,
+  );
+
 function readIntroPlayed() {
   try {
     return sessionStorage.getItem(INTRO_KEY) === "1";
@@ -96,6 +110,7 @@ function linePath(tip: { x: number; y: number }, lure: { x: number; y: number },
 
 export function Hero() {
   const reduced = useReducedMotion();
+  const small = useSmallScreen();
   const svgRef = useRef<SVGSVGElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -287,7 +302,7 @@ export function Hero() {
       );
       // 3.6–4.0 s: the golden fish glows in front of the line; the tagline appears.
       tl.to(q("[data-intro=golden]"), { opacity: 1, duration: 0.5 }, 3.4).to(
-        q("[data-intro=tagline]"),
+        qa("[data-intro=tagline]"),
         { opacity: 1, duration: 0.4 },
         3.6,
       );
@@ -523,7 +538,7 @@ export function Hero() {
       <svg
         ref={svgRef}
         viewBox={`0 0 ${LAKE.width} ${LAKE.height}`}
-        preserveAspectRatio="xMidYMid slice"
+        preserveAspectRatio={small ? "xMidYMax meet" : "xMidYMid slice"}
         className="absolute inset-0 h-full w-full touch-pan-y"
         role="img"
         aria-label={heroUi.sceneLabel}
@@ -590,7 +605,7 @@ export function Hero() {
             x={LURE_REST.x - 30}
             y={LURE_REST.y - 46}
             textAnchor="end"
-            className="font-display"
+            className="font-display max-lg:hidden"
             fontSize="26"
             fontWeight="700"
             fill="#FFE7A6"
@@ -706,6 +721,13 @@ export function Hero() {
             ))}
           </ul>
         </div>
+        {/* On small screens the tagline sits under the CTAs instead of in the cropped scene. */}
+        <p
+          data-intro="tagline"
+          className="mt-5 font-display text-xl font-bold text-gold-glow lg:hidden"
+        >
+          {hero.tagline}
+        </p>
       </div>
 
       {!introDone && !reduced && (
