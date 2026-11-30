@@ -43,7 +43,7 @@ export function DicksonFish({
   ...props
 }: Omit<FishProps, "palette" | "behind" | "overlay" | "species">) {
   const uid = useId().replace(/:/g, "");
-  const wrap = useRef<HTMLSpanElement>(null);
+  const wrap = useRef<SVGSVGElement>(null);
   const reduced = useReducedMotion();
 
   useGSAP(
@@ -72,54 +72,53 @@ export function DicksonFish({
   );
 
   return (
-    <span ref={wrap} className="contents">
-      <Fish
-        species="slim"
-        palette={FISH_PALETTES.gold}
-        swimming={swimming}
-        speed={1.15}
-        behind={
-          <>
-            <defs>
-              <radialGradient id={`dk-${uid}-halo`}>
-                <stop offset="0" stopColor="#FFC94A" stopOpacity="0.45" />
-                <stop offset="0.5" stopColor="#FFC94A" stopOpacity="0.18" />
-                <stop offset="1" stopColor="#FFC94A" stopOpacity="0" />
-              </radialGradient>
-              <radialGradient id={`dk-${uid}-core`}>
-                <stop offset="0" stopColor="#FFE9A8" stopOpacity="0.75" />
-                <stop offset="0.6" stopColor="#FFC94A" stopOpacity="0.22" />
-                <stop offset="1" stopColor="#FFC94A" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <ellipse cx="62" cy="30" rx="62" ry="30" fill={`url(#dk-${uid}-halo)`} />
-            <ellipse cx="64" cy="30" rx="52" ry="22" fill={`url(#dk-${uid}-core)`} />
-            <g fill="#FFF3C4">
-              {TRAIL.map((p, i) => (
-                <circle key={i} data-trail cx={p.x} cy={p.y} r={p.r} opacity={p.o} />
-              ))}
-            </g>
-          </>
-        }
-        overlay={
-          <>
-            <g fill="#FFFBEA" opacity="0.28">
-              {PHI_DOTS.map(([x, y, r], i) => (
-                <circle key={i} cx={x.toFixed(2)} cy={y.toFixed(2)} r={(r * 0.8).toFixed(2)} />
-              ))}
-            </g>
-            <path
-              d={GOLDEN_SPIRAL}
-              fill="none"
-              stroke="#FFF7D6"
-              strokeOpacity="0.7"
-              strokeWidth="0.55"
-              strokeLinecap="round"
-            />
-          </>
-        }
-        {...props}
-      />
-    </span>
+    <Fish
+      svgRef={wrap}
+      species="slim"
+      palette={FISH_PALETTES.gold}
+      swimming={swimming}
+      speed={1.15}
+      behind={
+        <>
+          <defs>
+            <radialGradient id={`dk-${uid}-halo`}>
+              <stop offset="0" stopColor="#FFC94A" stopOpacity="0.45" />
+              <stop offset="0.5" stopColor="#FFC94A" stopOpacity="0.18" />
+              <stop offset="1" stopColor="#FFC94A" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id={`dk-${uid}-core`}>
+              <stop offset="0" stopColor="#FFE9A8" stopOpacity="0.75" />
+              <stop offset="0.6" stopColor="#FFC94A" stopOpacity="0.22" />
+              <stop offset="1" stopColor="#FFC94A" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <ellipse cx="62" cy="30" rx="62" ry="30" fill={`url(#dk-${uid}-halo)`} />
+          <ellipse cx="64" cy="30" rx="52" ry="22" fill={`url(#dk-${uid}-core)`} />
+          <g fill="#FFF3C4">
+            {TRAIL.map((p, i) => (
+              <circle key={i} data-trail cx={p.x} cy={p.y} r={p.r} opacity={p.o} />
+            ))}
+          </g>
+        </>
+      }
+      overlay={
+        <>
+          <g fill="#FFFBEA" opacity="0.28">
+            {PHI_DOTS.map(([x, y, r], i) => (
+              <circle key={i} cx={x.toFixed(2)} cy={y.toFixed(2)} r={(r * 0.8).toFixed(2)} />
+            ))}
+          </g>
+          <path
+            d={GOLDEN_SPIRAL}
+            fill="none"
+            stroke="#FFF7D6"
+            strokeOpacity="0.7"
+            strokeWidth="0.55"
+            strokeLinecap="round"
+          />
+        </>
+      }
+      {...props}
+    />
   );
 }

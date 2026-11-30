@@ -1,4 +1,4 @@
-import { useId, useRef, type ReactNode } from "react";
+import { useId, useRef, type ReactNode, type RefObject } from "react";
 import { gsap, useGSAP } from "../../lib/gsap";
 import { useReducedMotion } from "../../lib/useReducedMotion";
 import { runWhileVisible } from "./artLoops";
@@ -142,6 +142,8 @@ export interface FishProps {
   scales?: boolean;
   title?: string;
   className?: string;
+  /** Outside ref to the fish's <svg>, for components that animate extra parts inside it. */
+  svgRef?: RefObject<SVGSVGElement | null>;
   /** Size when nested inside another SVG (e.g. the lake scene), in the parent's units. */
   width?: number;
   height?: number;
@@ -159,12 +161,14 @@ export function Fish({
   className,
   width,
   height,
+  svgRef: outerRef,
 }: FishProps) {
   const shape = SHAPES[species];
   const uid = useId().replace(/:/g, "");
   const id = (name: string) => `fish-${uid}-${name}`;
   const url = (name: string) => `url(#${id(name)})`;
-  const svgRef = useRef<SVGSVGElement>(null);
+  const ownRef = useRef<SVGSVGElement>(null);
+  const svgRef = outerRef ?? ownRef;
   const reduced = useReducedMotion();
 
   useGSAP(
