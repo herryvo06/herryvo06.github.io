@@ -7,7 +7,7 @@ import Contact from "../components/sections/Contact";
 import Experience from "../components/sections/Experience";
 import Projects from "../components/sections/Projects";
 import TechStack from "../components/sections/TechStack";
-import ArtSlot from "../components/ui/ArtSlot";
+import { Hero } from "../components/sections/Hero";
 import Footer from "../components/ui/Footer";
 import SkipLink from "../components/ui/SkipLink";
 import WaterBackdrop from "../components/ui/WaterBackdrop";
@@ -23,10 +23,9 @@ export default function Home() {
       <DepthNav />
       <MobileDepthBar />
       <main id="main" tabIndex={-1} className="outline-none">
-        {/* The hero (Track A) drops into this section; its own h1 names the page. */}
+        {/* The hero's own h1 names the page. */}
         <section id="surface" aria-label={site.nav[0].label} className="relative min-h-screen">
-          <ArtSlot name="hero" className="absolute inset-8 lg:right-(--nav-gutter)" />
-          <h1 className="sr-only">{site.person.displayName}</h1>
+          <Hero />
         </section>
         <About />
         <Experience />
