@@ -519,6 +519,31 @@ export const ui = {
     footnote:
       "From the GitHub API via a Python + DuckDB medallion pipeline in my profile repository. Private repositories count as numbers only.",
   },
+  projects: {
+    species: "Species",
+    spot: "Spot",
+    bait: "Bait",
+    weight: "Weight",
+    depth: "Depth",
+    readCaseStudy: "Read the case study",
+    depthNames: { bronze: "Bronze", silver: "Silver", gold: "Gold" },
+    depthEmoji: { bronze: "🥉", silver: "🥈", gold: "🥇" },
+    depthMeaning: {
+      bronze: "code runs",
+      silver: "README + tests",
+      gold: "measurable result + case study",
+    },
+    dialog: {
+      question: "The question",
+      data: "The data",
+      approach: "The approach",
+      result: "The result",
+      change: "What I'd change",
+      figures: "Figures",
+      close: "Close case study",
+      diagram: "Pipeline steps",
+    },
+  },
   tackle: {
     catchesHeading: "Catches",
     seeAll: "See all",
