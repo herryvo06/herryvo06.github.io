@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { gsap, useGSAP } from "../../lib/gsap";
 import { useReducedMotion } from "../../lib/useReducedMotion";
+import { runWhileVisible } from "./artLoops";
 import {
   mixPoses,
   poseValues,
@@ -170,24 +171,7 @@ export function Kingfisher({
         );
       }
 
-      let onScreen = true;
-      const sync = () => {
-        const run = onScreen && document.visibilityState !== "hidden";
-        for (const loop of loops) loop.paused(!run);
-      };
-      document.addEventListener("visibilitychange", sync);
-      const io =
-        typeof IntersectionObserver === "undefined"
-          ? null
-          : new IntersectionObserver(([entry]) => {
-              onScreen = entry.isIntersecting;
-              sync();
-            });
-      io?.observe(svg);
-      return () => {
-        document.removeEventListener("visibilitychange", sync);
-        io?.disconnect();
-      };
+      return runWhileVisible(svg, loops);
     },
     { dependencies: [idle, reduced], scope: svgRef },
   );
