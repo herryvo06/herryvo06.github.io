@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { site } from "../../content/site";
+import ArtSlot from "../ui/ArtSlot";
 import CaseStudyDialog from "../projects/CaseStudyDialog";
 import FishCard from "../projects/FishCard";
 import GhostCard from "../projects/GhostCard";
@@ -51,6 +52,7 @@ export default function Projects() {
           </Reveal>
         </li>
       </ul>
+      <ArtSlot name="lake-bed" className="mt-12" />
       {project && <CaseStudyDialog project={project} onClose={close} />}
     </Section>
   );
