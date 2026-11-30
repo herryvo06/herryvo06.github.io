@@ -1,5 +1,6 @@
 import { useId } from "react";
 import {
+  DEFAULT_ROD,
   ROD_GUIDES,
   ROD_NODES,
   ROD_VIEWBOX,
@@ -8,6 +9,7 @@ import {
   rodPoint,
   rodTip,
   rodWidth,
+  type RodShape,
 } from "./rodGeometry";
 
 /**
@@ -15,10 +17,6 @@ import {
  * (0 resting, 1 a fish on the line); use rodPoint/rodTip to attach the line or the kingfisher.
  */
 export function Rod({ bend = 0, className }: { bend?: number; className?: string }) {
-  const uid = useId().replace(/:/g, "");
-  const id = (name: string) => `rod-${uid}-${name}`;
-  const tip = rodTip(bend);
-
   return (
     <svg
       viewBox={`0 0 ${ROD_VIEWBOX.width} ${ROD_VIEWBOX.height}`}
@@ -27,6 +25,22 @@ export function Rod({ bend = 0, className }: { bend?: number; className?: string
       aria-hidden
       xmlns="http://www.w3.org/2000/svg"
     >
+      <RodArt bend={bend} />
+    </svg>
+  );
+}
+
+/** The rod drawn straight into a parent SVG's coordinates, laid out by `shape`. */
+export function RodArt({ bend = 0, shape = DEFAULT_ROD }: { bend?: number; shape?: RodShape }) {
+  const uid = useId().replace(/:/g, "");
+  const id = (name: string) => `rod-${uid}-${name}`;
+  const tip = rodTip(bend, shape);
+  const at = (t: number) => rodPoint(t, bend, shape);
+  const width = (t: number) => rodWidth(t, shape);
+  const outline = rodOutline(bend, shape);
+
+  return (
+    <g>
       <defs>
         <linearGradient id={id("cane")} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#7A5428" />
@@ -41,29 +55,23 @@ export function Rod({ bend = 0, className }: { bend?: number; className?: string
       </defs>
 
       {/* Shadow side of the cane, then the cane itself. */}
-      <path d={rodOutline(bend)} fill="#3A2410" opacity="0.2" transform="translate(0 1.2)" />
-      <path d={rodOutline(bend)} fill={url(id("cane"))} />
+      <path d={outline} fill="#3A2410" opacity="0.2" transform="translate(0 1.2)" />
+      <path d={outline} fill={url(id("cane"))} />
 
       {/* Cork grip at the butt. */}
-      {(() => {
-        const a = rodPoint(0.02, bend);
-        const b = rodPoint(0.11, bend);
-        return (
-          <line
-            x1={a.x}
-            y1={a.y}
-            x2={b.x}
-            y2={b.y}
-            stroke={url(id("grip"))}
-            strokeWidth={rodWidth(0.06) + 3}
-            strokeLinecap="round"
-          />
-        );
-      })()}
+      <line
+        x1={at(0.02).x}
+        y1={at(0.02).y}
+        x2={at(0.11).x}
+        y2={at(0.11).y}
+        stroke={url(id("grip"))}
+        strokeWidth={width(0.06) + 3}
+        strokeLinecap="round"
+      />
 
       {ROD_NODES.map((t) => {
-        const p = rodPoint(t, bend);
-        const w = rodWidth(t) + 1.2;
+        const p = at(t);
+        const w = width(t) + 1.2;
         return (
           <g
             key={t}
@@ -84,7 +92,7 @@ export function Rod({ bend = 0, className }: { bend?: number; className?: string
       })}
 
       <path
-        d={rodHighlight(bend)}
+        d={rodHighlight(bend, shape)}
         fill="none"
         stroke="#FFF1CC"
         strokeOpacity="0.55"
@@ -93,7 +101,7 @@ export function Rod({ bend = 0, className }: { bend?: number; className?: string
       />
 
       {ROD_GUIDES.map((t) => {
-        const p = rodPoint(t, bend);
+        const p = at(t);
         const r = 1.6 + (1 - t) * 1.6;
         return (
           <g
@@ -102,15 +110,15 @@ export function Rod({ bend = 0, className }: { bend?: number; className?: string
           >
             <line
               x1={0}
-              y1={rodWidth(t) / 2}
+              y1={width(t) / 2}
               x2={0}
-              y2={rodWidth(t) / 2 + r}
+              y2={width(t) / 2 + r}
               stroke="#C7D1DB"
               strokeWidth="0.8"
             />
             <circle
               cx={0}
-              cy={rodWidth(t) / 2 + r * 1.8}
+              cy={width(t) / 2 + r * 1.8}
               r={r}
               fill="none"
               stroke="#C7D1DB"
@@ -121,7 +129,7 @@ export function Rod({ bend = 0, className }: { bend?: number; className?: string
       })}
 
       <circle cx={tip.x} cy={tip.y} r="1.6" fill="#C7D1DB" />
-    </svg>
+    </g>
   );
 }
 
