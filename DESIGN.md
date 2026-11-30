@@ -429,7 +429,7 @@ Do not copy another site's look: use our palette, fonts and glass cards.
 
 #### Project 1 · Southeast Asia Financial Flows Analytics
 - Species: ETL + analysis · Spot: World Bank / KNOMAD (3 datasets) · Bait: Python, pandas, NumPy, Matplotlib, Seaborn · Weight: **$1.6B → $16.0B** · Depth: 🥇
-- **The question:** Millions of Vietnamese work abroad and send money home. How big has that flow become, and how does it compare with foreign investment and with Vietnam's neighbours?
+- **The question:** Millions of Vietnamese work abroad and send money home. How big has that flow become, and how does it compare with foreign investment and with Vietnam's neighbors?
 - **The data:** KNOMAD inward remittance flows (2000–2024, ~210 economies, xlsx); World Bank WDI FDI net inflows and GDP (csv). Integrated into **275 country-year records across 11 Southeast Asian economies (2000–2024)**.
 - **The approach:** diagram `raw xlsx/csv → standardize country identifiers → handle missing values (KNOMAD zeros treated as missing) → ASEAN panel → analysis tables → figures`. Built as `run_pipeline.py` + `src/` modules.
 - **The result:** remittances grew **10.1×** ($1.6B in 2000 → $16.0B in 2024, **10.1% CAGR**); in 2024 they were **79% of FDI** ($20.2B); Vietnam is **#3 in ASEAN** with an **18%** share; relative to GDP, remittances fell from a ~8% peak (2007) to ~3.3% since 2015. Figures: `01_vietnam_remittance_trend`, `02_remittances_vs_fdi`, `04_asean_2024_ranking`.

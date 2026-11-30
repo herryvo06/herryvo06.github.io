@@ -322,7 +322,7 @@ export const site: Site = {
       ],
       caseStudy: {
         question:
-          "Millions of Vietnamese work abroad and send money home. How big has that flow become, and how does it compare with foreign investment and with Vietnam's neighbours?",
+          "Millions of Vietnamese work abroad and send money home. How big has that flow become, and how does it compare with foreign investment and with Vietnam's neighbors?",
         data: "KNOMAD inward remittance flows (2000–2024, ~210 economies, xlsx); World Bank WDI FDI net inflows and GDP (csv). Integrated into 275 country-year records across 11 Southeast Asian economies (2000–2024).",
         approach: "Built as run_pipeline.py + src/ modules.",
         diagram: [
