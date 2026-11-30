@@ -11,3 +11,11 @@
 - Added `public/img/portrait-400.webp` (12 KB), `portrait-800.webp` (35 KB) and `public/dickson.pdf`.
 - Recorded D17 (custom glyphs for tools missing from Simple Icons) and D18 (toolchain) in DESIGN.md.
 - Used American spelling ("neighbors") in the SEA case study question.
+
+## Phase 1 · Kingfisher preview · 2026-11-30
+- Added `Kingfisher.tsx`: hand-built SVG common kingfisher with 8 rigged parts (body, head, beak, eye, wingL, wingR, tail, feet), gradients for volume and a rim light from above.
+- Poses `perched`, `alert`, `dive`, `swim`, `holding` (golden fish clamped in the beak) and `nav`, as data in `kingfisherRig.ts`; GSAP tweens any pose to any other.
+- Idle life: blink every 3–6 s, small head tilts, feather shimmer; paused when hidden or off-screen, off under reduced motion.
+- `detail="simple"` and `framing="tight"` for the 36 px nav icon.
+- Dev-only `/preview` gallery: pose switcher, dive sequence, every pose on dark water and on light, nav icon sizes.
+- Added `src/lib/gsap.ts`, `src/lib/useReducedMotion.ts` and kingfisher tests.
