@@ -14,8 +14,8 @@ const PHI = (1 + Math.sqrt(5)) / 2;
 const GOLDEN_ANGLE = (2 * Math.PI) / (PHI * PHI);
 
 /** Phyllotaxis points centred on the body; the scale pattern is the golden ratio itself. */
-const PHI_DOTS: [number, number, number][] = Array.from({ length: 150 }, (_, n) => {
-  const r = 2.05 * Math.sqrt(n + 1);
+const PHI_DOTS: [number, number, number][] = Array.from({ length: 90 }, (_, n) => {
+  const r = 2.6 * Math.sqrt(n + 1);
   const a = n * GOLDEN_ANGLE;
   return [66 + r * Math.cos(a) * 1.5, 29.6 + r * Math.sin(a) * 0.62, 0.32 + n / 900];
 });
