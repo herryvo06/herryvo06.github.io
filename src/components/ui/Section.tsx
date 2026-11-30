@@ -22,7 +22,8 @@ export default function Section({
     <section
       id={id}
       aria-labelledby={`${id}-heading`}
-      className="relative flex min-h-screen scroll-mt-0 items-center py-20 lg:pr-(--nav-gutter) max-lg:min-h-0"
+      // Below-the-fold sections skip style, layout and paint until they near the viewport.
+      className="relative flex min-h-screen scroll-mt-0 items-center py-20 [contain-intrinsic-size:auto_900px] [content-visibility:auto] lg:pr-(--nav-gutter) max-lg:min-h-0"
     >
       <div
         className={`mx-auto w-full max-w-(--container-content) px-(--pad-x-mobile) lg:px-(--pad-x) ${className}`}
