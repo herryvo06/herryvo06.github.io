@@ -425,3 +425,33 @@ export const site: Site = {
     { id: "contact", depth: "↑", label: "Reel it in" },
   ],
 };
+
+/**
+ * Interface labels and section headings (DESIGN.md 7, 7.2, 8.9). Appended by Track C.
+ * Kept in its own export so the `Site` interface above stays untouched.
+ */
+export const ui = {
+  skipLink: "Skip to content",
+  wordmark: "Herry Vo",
+  resumeButton: "Résumé ↓",
+  sectionsNavLabel: "Sections",
+  mobileNav: { open: "Open section menu", close: "Close section menu", title: "Jump to a section" },
+  sections: {
+    about: { tag: "02m", heading: "About" },
+    experience: { tag: "05m · Bronze", heading: "Experience" },
+    stack: { tag: "08m · Bronze → Silver", heading: "Tech Stack & Ecosystem" },
+    activity: { tag: "12m · Silver", heading: "GitHub Activity 2026" },
+    projects: { tag: "18m · Gold", heading: "Projects" },
+    contact: { tag: "↑ · Surface", heading: "Reel it in" },
+  },
+  footer: {
+    label: "Footer",
+    email: "Email",
+    linkedin: "LinkedIn",
+    github: "GitHub",
+    resume: "Résumé",
+    source: "Source on GitHub",
+    copyright: "© 2026 Herry Vo",
+  },
+  notFound: { title: "Nothing biting here.", button: "Back to the surface" },
+};
