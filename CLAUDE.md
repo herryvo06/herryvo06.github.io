@@ -8,7 +8,7 @@
 - **All visitor-facing copy lives in `src/content/site.ts`.** Components never hard-code visitor text.
 - **Canonical links only** (DESIGN.md 2.2). Experience titles, organisations and dates match the résumé character for character.
 - Follow the design tokens (4.1–4.4), illustration spec (5), motion spec (6) and section specs (8) exactly. If the spec is unclear or two parts conflict, **stop and ask Herry** instead of guessing.
-- **Art gate:** do not build sections (Phase 4+) until Herry has approved the kingfisher (Phase 1), the fish/rod/lure (Phase 2) and the hero (Phase 3).
+- **Art gate:** only art-dependent work waits for approval. The hero (Phase 3) uses only art Herry has approved (kingfisher after Phase 1; fish/rod/lure after Phase 2). Sections (Phases 4–8) and the pipeline (Phase 9) may run in parallel; they use approved components or empty, clearly marked art slots (`<ArtSlot name="..."/>`, invisible in production) that are filled after approval.
 - No AI-generated images. All illustrations are hand-built inline SVG.
 - Accessibility is not optional: keyboard access, visible focus, `prefers-reduced-motion`, alt text, contrast ≥ 4.5:1.
 
@@ -37,6 +37,15 @@
 - Add a body line when the why is not obvious.
 - After each phase, append a short entry to `CHANGELOG.md` (`## Phase N · <name> · <date>` + bullet list) and commit it as `docs(changelog): phase N`.
 - **Never push, merge, force-push, rebase, amend or delete branches** unless Herry explicitly asks in this session. Work on branch `insight-lake`.
+
+## Parallel work (several agents at once)
+- Each track works in its **own git worktree and branch**; never two agents in the same working folder.
+- **File ownership** (only the owner edits these; others request changes in their final report):
+  - Track A · art + hero (`insight-lake-art`): `src/components/art/**`, `src/components/sections/Hero.tsx`, `src/pages/Preview.tsx`, `scripts/dickson_roots.py`, `src/data/dickson.json`.
+  - Track C · sections (`insight-lake-sections`): `src/pages/Home.tsx`, `src/components/{nav,sections,activity,projects,ui}/**` except `Hero.tsx`, `src/lib/**`, `public/projects/**`, `public/404.html`.
+  - Shared files (`src/content/site.ts`, `src/styles/tokens.css`, `package.json`, `DESIGN.md`, `CHANGELOG.md`): **append-only small edits** in the track's own commits; the lead resolves conflicts at merge time.
+  - Track B · pipeline: works only in the `herryvo06/herryvo06` repo.
+- Tracks never merge, rebase or push; the **lead session merges** each track branch into `insight-lake` with `git merge --no-ff` after lint, tests and build pass, and reports to Herry.
 
 ## Commands
 - `npm run dev` · local preview at http://localhost:5173 (`/preview` for the art gallery)
