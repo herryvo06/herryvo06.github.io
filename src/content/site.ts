@@ -40,7 +40,7 @@ export interface Site {
   stack: {
     group: string;
     emoji: string;
-    /** `icon` is a Simple Icons slug, or "monogram" when Simple Icons has no logo for the tool. */
+    /** `icon` is a Simple Icons slug, or "custom:<slug>" for a hand-built glyph (DESIGN.md 8.4, D17). */
     tools: { name: string; icon: string; tier: Tier; enabled: boolean; usedIn?: string[] }[];
   }[];
   projects: {
@@ -235,7 +235,7 @@ export const site: Site = {
       group: "Data Warehouse",
       emoji: "🏢",
       tools: [
-        tool("SQL", "monogram", "heavy"),
+        tool("SQL", "custom:sql", "heavy"),
         tool("MySQL", "mysql", "heavy", ["Breaking Games extern"]),
         tool("PostgreSQL", "postgresql"),
         tool("Snowflake", "snowflake"),
@@ -248,8 +248,8 @@ export const site: Site = {
       tools: [
         tool("Databricks", "databricks"),
         tool("DuckDB", "duckdb", "regular", ["The Insight Lake pipeline"]),
-        tool("Delta Lake", "monogram"),
-        tool("Apache Iceberg", "monogram"),
+        tool("Delta Lake", "custom:deltalake"),
+        tool("Apache Iceberg", "custom:apacheiceberg"),
       ],
     },
     {
@@ -259,7 +259,7 @@ export const site: Site = {
         tool("Python", "python", "heavy"),
         tool("pandas", "pandas", "heavy", ["SEA Financial Flows", "Brightspace analysis"]),
         tool("NumPy", "numpy", "heavy"),
-        tool("dbt Core", "monogram"),
+        tool("dbt Core", "custom:dbt"),
         tool("Apache Spark", "apachespark"),
         tool("Kafka", "apachekafka"),
       ],
@@ -267,21 +267,21 @@ export const site: Site = {
     {
       group: "Data Integration & Reverse ETL",
       emoji: "📥",
-      tools: [tool("Airbyte", "airbyte"), tool("Fivetran", "monogram")],
+      tools: [tool("Airbyte", "airbyte"), tool("Fivetran", "custom:fivetran")],
     },
     {
       group: "Orchestration",
       emoji: "⚙️",
-      tools: [tool("Apache Airflow", "apacheairflow"), tool("Dagster", "monogram")],
+      tools: [tool("Apache Airflow", "apacheairflow"), tool("Dagster", "custom:dagster")],
     },
     {
       group: "BI & Analytics",
       emoji: "📊",
       tools: [
-        tool("Power BI", "monogram", "heavy", ["MathExpress"]),
-        tool("Excel", "monogram", "heavy"),
-        tool("Tableau", "monogram"),
-        tool("Looker Studio", "monogram"),
+        tool("Power BI", "custom:powerbi", "heavy", ["MathExpress"]),
+        tool("Excel", "custom:excel", "heavy"),
+        tool("Tableau", "custom:tableau"),
+        tool("Looker Studio", "custom:lookerstudio"),
         tool("Streamlit", "streamlit"),
       ],
     },
@@ -293,7 +293,7 @@ export const site: Site = {
         tool("GitHub", "github", "heavy"),
         tool("GitHub Actions", "githubactions", "regular", ["The Insight Lake pipeline"]),
         tool("Docker", "docker"),
-        tool("AWS (S3)", "monogram"),
+        tool("AWS (S3)", "custom:aws"),
         tool("GCP", "googlecloud"),
       ],
     },
