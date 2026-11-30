@@ -112,6 +112,10 @@ export function Kingfisher({ pose = "perched", title, className }: KingfisherPro
           <stop offset="0" stopColor="#6B2400" stopOpacity="0.4" />
           <stop offset="1" stopColor="#6B2400" stopOpacity="0" />
         </linearGradient>
+        <radialGradient id={id("fish-glow")}>
+          <stop offset="0" stopColor={C.gold} stopOpacity="0.45" />
+          <stop offset="1" stopColor={C.gold} stopOpacity="0" />
+        </radialGradient>
         <radialGradient id={id("fish")} cx="0.4" cy="0.35" r="0.8">
           <stop offset="0" stopColor="#FFF1B8" />
           <stop offset="0.5" stopColor={C.gold} />
@@ -217,8 +221,26 @@ export function Kingfisher({ pose = "perched", title, className }: KingfisherPro
           </g>
 
           <g {...rig("beak")}>
-            <path d={BEAK_UPPER} fill={url("beak")} />
+            {/* Held fish sits behind both mandibles, so the beak reads as clamping it. */}
+            <g {...rig("fish")}>
+              <circle cx="175" cy="51" r="20" fill={url("fish-glow")} />
+              <g transform="translate(175 51) rotate(68) scale(1.55)">
+                <path d={FISH_TAIL} fill="#E8A92A" />
+                <path d={FISH_BODY} fill={url("fish")} />
+                <path d={FISH_FIN} fill="#E8A92A" opacity="0.9" />
+                <path
+                  d={FISH_SHEEN}
+                  fill="none"
+                  stroke="#FFF6D6"
+                  strokeOpacity="0.8"
+                  strokeWidth="0.7"
+                  strokeLinecap="round"
+                />
+                <circle cx="5.6" cy="-0.9" r="0.85" fill="#3A2A05" />
+              </g>
+            </g>
             <path d={BEAK_LOWER} fill={C.beak} />
+            <path d={BEAK_UPPER} fill={url("beak")} />
             <path
               d={BEAK_GAPE}
               fill="none"
@@ -234,11 +256,6 @@ export function Kingfisher({ pose = "perched", title, className }: KingfisherPro
               strokeWidth="0.8"
               strokeLinecap="round"
             />
-            <g {...rig("fish")}>
-              <path d={FISH} fill={url("fish")} />
-              <path d={FISH_TAIL} fill={C.gold} />
-              <circle cx="186" cy="62" r="0.9" fill="#3A2A05" />
-            </g>
           </g>
         </g>
       </g>
@@ -332,5 +349,8 @@ const BEAK_LOWER =
   "M145.6 49.6 C168 50.2 186 51.6 201 53 C188 54.8 172 56.6 150 57 C148.4 57 147.2 56.4 146.6 55.4 C146 53.6 145.7 51.6 145.6 49.6 Z";
 const BEAK_RIDGE = "M143 36.4 C160 41.6 180 47.4 198 52.6";
 const BEAK_GAPE = "M145.2 49.6 C168 50.2 186 51.6 200 53";
-const FISH = "M168 58 C172 53 182 53 188 58 C182 63 172 63 168 58 Z";
-const FISH_TAIL = "M169 58 L162 53 L163 63 Z";
+/** Small golden fish, drawn horizontally around (0, 0) facing right. */
+const FISH_BODY = "M-8.6 0 C-5 -4.4 3.6 -4.6 8.8 -0.2 C4 4.2 -5 4.4 -8.6 0 Z";
+const FISH_TAIL = "M-7.4 0 C-10 -2.6 -12 -4.4 -14 -5 C-13 -2 -13 2 -14 5 C-12 4.4 -10 2.6 -7.4 0 Z";
+const FISH_FIN = "M-2 -3.6 C0 -6 3 -6 4.4 -3.6 Z";
+const FISH_SHEEN = "M-5 -1.6 C-1 -3.2 3 -3.2 6.4 -1.4";

@@ -19,7 +19,7 @@ export type KingfisherPart = (typeof KINGFISHER_PARTS)[number];
 export type Rigged = KingfisherPart | "root" | "fish";
 export const RIGGED: Rigged[] = ["root", ...KINGFISHER_PARTS, "fish"];
 
-export const KINGFISHER_POSES = ["perched", "alert", "dive"] as const;
+export const KINGFISHER_POSES = ["perched", "alert", "dive", "swim", "holding"] as const;
 export type KingfisherPose = (typeof KINGFISHER_POSES)[number];
 
 /** Rotation (deg), offset, scale and opacity of one part, applied around its joint. */
@@ -39,7 +39,7 @@ export const JOINTS: Record<Rigged, [number, number]> = {
   wingR: [110, 62],
   tail: [74, 114],
   feet: [96, 116],
-  fish: [176, 56],
+  fish: [175, 51],
 };
 
 /** Fixed axis (deg) each part scales along, so `sy` slims a part across its own length. */
@@ -67,6 +67,22 @@ const POSES: Record<KingfisherPose, PoseDef> = {
     tail: { r: 10, sy: 0.8 },
     feet: { sx: 0.5, sy: 0.5, o: 0 },
     fish: { o: 0 },
+  },
+  // Underwater streamline, nearly level; wings half open to steer.
+  swim: {
+    root: { r: 54, x: -6, y: -10 },
+    body: { sy: 0.82 },
+    head: { r: -52, x: 4, y: -2 },
+    wingL: { r: -8, sy: 0.78 },
+    wingR: { r: -14, sy: 0.78 },
+    tail: { r: 10, sy: 0.8 },
+    feet: { sx: 0.5, sy: 0.5, o: 0 },
+    fish: { o: 0 },
+  },
+  // Back on the perch with the catch: head raised, golden fish in the beak.
+  holding: {
+    head: { r: -8, x: -1, y: -1 },
+    tail: { r: -4 },
   },
 };
 
