@@ -19,7 +19,7 @@ export type KingfisherPart = (typeof KINGFISHER_PARTS)[number];
 export type Rigged = KingfisherPart | "root" | "fish";
 export const RIGGED: Rigged[] = ["root", ...KINGFISHER_PARTS, "fish"];
 
-export const KINGFISHER_POSES = ["perched"] as const;
+export const KINGFISHER_POSES = ["perched", "alert", "dive"] as const;
 export type KingfisherPose = (typeof KINGFISHER_POSES)[number];
 
 /** Rotation (deg), offset, scale and opacity of one part, applied around its joint. */
@@ -42,8 +42,32 @@ export const JOINTS: Record<Rigged, [number, number]> = {
   fish: [176, 56],
 };
 
+/** Fixed axis (deg) each part scales along, so `sy` slims a part across its own length. */
+const AXES: Partial<Record<Rigged, number>> = { body: -48, wingL: -50, wingR: -50, tail: 58 };
+
 const POSES: Record<KingfisherPose, PoseDef> = {
   perched: { fish: { o: 0 } },
+  // Head forward and down, watching the water; tail flicked up.
+  alert: {
+    root: { r: 6 },
+    head: { r: 14, x: 4, y: 3 },
+    eye: { sx: 1.1, sy: 1.1 },
+    wingL: { r: -2 },
+    wingR: { r: -2 },
+    tail: { r: -14 },
+    fish: { o: 0 },
+  },
+  // Streamlined plunge: head in line with the body, wings swept back, beak down.
+  dive: {
+    root: { r: 96, x: -12, y: -24 },
+    body: { sy: 0.8 },
+    head: { r: -52, x: 4, y: -2 },
+    wingL: { r: 3, x: -1, y: -2, sy: 0.62 },
+    wingR: { r: 2, x: -1, y: -2, sy: 0.62 },
+    tail: { r: 10, sy: 0.8 },
+    feet: { sx: 0.5, sy: 0.5, o: 0 },
+    fish: { o: 0 },
+  },
 };
 
 export type PoseValues = Record<Rigged, PartTransform>;
@@ -56,9 +80,10 @@ export function poseValues(pose: KingfisherPose): PoseValues {
 
 export function transformOf(part: Rigged, t: PartTransform): string {
   const [cx, cy] = JOINTS[part];
+  const a = AXES[part] ?? 0;
   const r = (n: number) => Math.round(n * 1000) / 1000;
   return (
-    `translate(${r(t.x + cx)} ${r(t.y + cy)}) rotate(${r(t.r)}) ` +
-    `scale(${r(t.sx)} ${r(t.sy)}) translate(${-cx} ${-cy})`
+    `translate(${r(t.x + cx)} ${r(t.y + cy)}) rotate(${r(t.r + a)}) ` +
+    `scale(${r(t.sx)} ${r(t.sy)}) rotate(${-a}) translate(${-cx} ${-cy})`
   );
 }
