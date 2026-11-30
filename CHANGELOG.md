@@ -7,4 +7,7 @@
 - Added night-lake tokens (`src/styles/tokens.css`) wired into Tailwind v4, plus base styles.
 - Added the typed content model `src/content/site.ts`, `resume-facts.json` and the 9.2 validation test.
 - Updated meta tags and the Pages workflow (Node 22, lint step, data fetch stub).
-- Pending: portrait WebP and `public/dickson.pdf` (source files not yet provided).
+- Review round: upgraded to Vitest 5 + jest-dom 8; TypeScript 7 type-checks the build (TS 6 kept for ESLint).
+- Added `public/img/portrait-400.webp` (12 KB), `portrait-800.webp` (35 KB) and `public/dickson.pdf`.
+- Recorded D17 (custom glyphs for tools missing from Simple Icons) and D18 (toolchain) in DESIGN.md.
+- Used American spelling ("neighbors") in the SEA case study question.
