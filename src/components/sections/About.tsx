@@ -1,6 +1,6 @@
 import { site, ui } from "../../content/site";
 import FishIcon from "../ui/FishIcon";
-import ArtSlot from "../ui/ArtSlot";
+import { Float } from "../art/Float";
 import Reveal from "../ui/Reveal";
 import Section from "../ui/Section";
 
@@ -38,8 +38,7 @@ export default function About() {
                 className="float-bob flex items-center gap-2 font-mono text-[14px] text-ink"
                 style={{ animationDelay: `${i * 0.35}s` }}
               >
-                <ArtSlot name="float" compact />
-                <span aria-hidden="true" className="h-3 w-1.5 rounded-full bg-kf-orange" />
+                <Float size={22} />
                 {k}
               </li>
             ))}
