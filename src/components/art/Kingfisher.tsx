@@ -374,6 +374,8 @@ export function Kingfisher({
                 rx="4"
                 ry="3.9"
                 fill={C.blueDeep}
+                stroke={C.navy}
+                strokeWidth="0.6"
                 transform={lidTransform(0)}
               />
             </g>
