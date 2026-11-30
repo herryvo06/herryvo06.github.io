@@ -425,3 +425,14 @@ export const site: Site = {
     { id: "contact", depth: "↑", label: "Reel it in" },
   ],
 };
+
+/** Hero interface copy (DESIGN.md 6.2, 8.1, 8.8). */
+export const heroUi = {
+  skip: "Skip intro",
+  sceneLabel:
+    "A night lake in cross-section: a kingfisher perches on a fishing rod above water layered Bronze, Silver and Gold, with a golden fish at the bottom.",
+  social: { github: "GitHub", linkedin: "LinkedIn", email: "Email" },
+  formula: "D₄,₁(x) = x⁴ − 3x² + 1 · roots ±φ, ±1/φ",
+  viewSlides: "View slides",
+  close: "Close",
+};
