@@ -23,14 +23,14 @@ export const LAYER_LABELS = [
 
 /** The hero rod: low and flat along the waterline so the text block sits above it. */
 export const HERO_ROD: RodShape = {
-  butt: { x: -40, y: 436 },
+  butt: { x: -40, y: 448 },
   tip: { x: 1092, y: 318 },
-  control: { x: 560, y: 326 },
+  control: { x: 540, y: 402 },
   widthButt: 15,
   widthTip: 2.4,
   droop: { tipX: -36, tipY: 96, controlY: 34 },
 };
-export const HERO_PERCH_T = 0.7;
+export const HERO_PERCH_T = 0.8;
 
 /** Hero kingfisher size (DESIGN.md 5.2: 220–280 px wide). */
 export const HERO_KINGFISHER = { width: 270, height: 202.5 } as const;
