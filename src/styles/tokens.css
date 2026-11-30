@@ -1,1 +1,91 @@
+/* Design tokens from DESIGN.md 4.1–4.4 ("Night lake · kingfisher"). */
 @import "tailwindcss";
+
+@import "@fontsource/bricolage-grotesque/700.css";
+@import "@fontsource/bricolage-grotesque/800.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/600.css";
+
+:root {
+  /* 4.1 Palette */
+  --sky-top: #070d1c;
+  --sky-bottom: #0f2238;
+  --surface: #16455a;
+  --water-bronze: #0e5566;
+  --water-silver: #0a2d4a;
+  --water-gold: #040a16;
+  --kf-blue: #18b4f0;
+  --kf-blue-deep: #0a6fb8;
+  --kf-orange: #ff7a1f;
+  --gold-glow: #ffc94a;
+  --metal-bronze: #c9844a;
+  --metal-silver: #c7d1db;
+  --metal-gold: #f2c14e;
+  --ink: #eaf3f8;
+  --ink-muted: #93aabd;
+  --ink-faint: #5d7489;
+  --card: rgba(16, 38, 60, 0.62);
+  --card-border: rgba(147, 170, 189, 0.16);
+
+  /* 4.2 Type scale (desktop) */
+  --text-name: clamp(88px, 7.5vw, 112px);
+  --text-h2: 48px;
+  --text-body: 18px;
+  --text-mono: 14px;
+  --tracking-tag: 0.08em;
+
+  /* 4.3 Spacing and layout */
+  --space: 8px;
+  --content-max: 1200px;
+  --pad-x: 48px;
+  --pad-x-mobile: 20px;
+  --nav-gutter: 88px;
+  --radius-card: 20px;
+  --card-pad: 32px;
+
+  /* 4.4 Motifs */
+  --line-width: 1.5px;
+}
+
+@theme {
+  --color-sky-top: #070d1c;
+  --color-sky-bottom: #0f2238;
+  --color-surface: #16455a;
+  --color-water-bronze: #0e5566;
+  --color-water-silver: #0a2d4a;
+  --color-water-gold: #040a16;
+  --color-kf-blue: #18b4f0;
+  --color-kf-blue-deep: #0a6fb8;
+  --color-kf-orange: #ff7a1f;
+  --color-gold-glow: #ffc94a;
+  --color-metal-bronze: #c9844a;
+  --color-metal-silver: #c7d1db;
+  --color-metal-gold: #f2c14e;
+  --color-ink: #eaf3f8;
+  --color-ink-muted: #93aabd;
+  --color-ink-faint: #5d7489;
+  --color-card: rgba(16, 38, 60, 0.62);
+  --color-card-border: rgba(147, 170, 189, 0.16);
+
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --text-name: clamp(88px, 7.5vw, 112px);
+  --text-h2: 48px;
+  --text-body: 18px;
+  --text-mono: 14px;
+  --tracking-tag: 0.08em;
+
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+
+  --container-content: 1200px;
+  --radius-card: 20px;
+}

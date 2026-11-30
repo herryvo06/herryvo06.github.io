@@ -1,0 +1,69 @@
+/* Base styles on top of tokens.css (DESIGN.md 4). */
+@import "./tokens.css";
+
+@layer base {
+  html {
+    color: var(--ink);
+    background: var(--water-gold);
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+  body {
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    overflow-x: hidden;
+    /* 4.1: one tall gradient, sky → surface → bronze → silver → gold. */
+    background: linear-gradient(
+      180deg,
+      var(--sky-top) 0%,
+      var(--sky-bottom) 10%,
+      var(--surface) 14%,
+      var(--water-bronze) 30%,
+      var(--water-silver) 55%,
+      var(--water-gold) 80%
+    );
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  :focus-visible {
+    outline: 2px solid var(--kf-blue);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--kf-blue);
+    color: var(--sky-top);
+  }
+}
+
+@layer components {
+  .depth-tag {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono);
+    letter-spacing: var(--tracking-tag);
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .glass {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-card);
+    backdrop-filter: blur(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
