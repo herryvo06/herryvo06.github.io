@@ -2,6 +2,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Daily rebuild after the profile-repo pipeline refreshes Gold at 06:00 UTC (DESIGN.md 10.4).
+  schedule:
+    - cron: "0 7 * * *"
   workflow_dispatch:
 permissions:
   contents: read
