@@ -26,12 +26,23 @@ const C = {
 
 export interface KingfisherProps {
   pose?: KingfisherPose;
+  /** "simple" drops fine feather detail for small sizes (the 36 px nav icon). Default: simple for `nav`. */
+  detail?: "full" | "simple";
+  /** "tight" crops the viewBox to the bird for icons. */
+  framing?: "scene" | "tight";
   /** Accessible name; without it the bird is decorative. */
   title?: string;
   className?: string;
 }
 
-export function Kingfisher({ pose = "perched", title, className }: KingfisherProps) {
+export function Kingfisher({
+  pose = "perched",
+  detail = pose === "nav" ? "simple" : "full",
+  framing = "scene",
+  title,
+  className,
+}: KingfisherProps) {
+  const full = detail === "full";
   const uid = useId().replace(/:/g, "");
   const id = (name: string) => `kf-${uid}-${name}`;
   const url = (name: string) => `url(#${id(name)})`;
@@ -59,7 +70,7 @@ export function Kingfisher({ pose = "perched", title, className }: KingfisherPro
   return (
     <svg
       ref={svgRef}
-      viewBox="0 0 240 180"
+      viewBox={framing === "tight" ? "46 16 164 128" : "0 0 240 180"}
       className={className}
       overflow="visible"
       xmlns="http://www.w3.org/2000/svg"
@@ -160,25 +171,29 @@ export function Kingfisher({ pose = "perched", title, className }: KingfisherPro
         <g {...rig("wingL")}>
           <path d={WING} fill={url("wing")} />
           <path d={PRIMARIES} fill={url("primaries")} />
-          <path
-            d={PRIMARY_LINES}
-            fill="none"
-            stroke={C.blue}
-            strokeOpacity="0.35"
-            strokeWidth="0.8"
-          />
-          <g fill={C.cyan} opacity="0.85">
-            {COVERT_SPOTS.map(([cx, cy, r], i) => (
-              <ellipse
-                key={i}
-                cx={cx}
-                cy={cy}
-                rx={r}
-                ry={r * 0.7}
-                transform={`rotate(-50 ${cx} ${cy})`}
+          {full && (
+            <>
+              <path
+                d={PRIMARY_LINES}
+                fill="none"
+                stroke={C.blue}
+                strokeOpacity="0.35"
+                strokeWidth="0.8"
               />
-            ))}
-          </g>
+              <g fill={C.cyan} opacity="0.85">
+                {COVERT_SPOTS.map(([cx, cy, r], i) => (
+                  <ellipse
+                    key={i}
+                    cx={cx}
+                    cy={cy}
+                    rx={r}
+                    ry={r * 0.7}
+                    transform={`rotate(-50 ${cx} ${cy})`}
+                  />
+                ))}
+              </g>
+            </>
+          )}
           <path
             d={WING_RIM}
             fill="none"
@@ -197,17 +212,19 @@ export function Kingfisher({ pose = "perched", title, className }: KingfisherPro
             <path d={CHEEK} fill={url("breast")} />
             <path d={MOUSTACHE} fill={C.blueDeep} />
             <path d={THROAT} fill={C.white} />
-            <g
-              fill="none"
-              stroke={C.cyan}
-              strokeOpacity="0.42"
-              strokeWidth="0.9"
-              strokeLinecap="round"
-            >
-              {CROWN_BARS.map((d, i) => (
-                <path key={i} d={d} />
-              ))}
-            </g>
+            {full && (
+              <g
+                fill="none"
+                stroke={C.cyan}
+                strokeOpacity="0.42"
+                strokeWidth="0.9"
+                strokeLinecap="round"
+              >
+                {CROWN_BARS.map((d, i) => (
+                  <path key={i} d={d} />
+                ))}
+              </g>
+            )}
             <path d={EYE_MASK} fill={C.blueDeep} opacity="0.75" />
             <path d={LORES} fill={C.orange} />
             <rect x="96" y="22" width="60" height="50" fill={url("rim")} />
@@ -217,7 +234,7 @@ export function Kingfisher({ pose = "perched", title, className }: KingfisherPro
             <circle cx="134" cy="44" r="3.5" fill="#0B1622" />
             <circle cx="134" cy="44" r="2.8" fill="#1A0E08" />
             <circle cx="135" cy="43" r="0.95" fill="#FFFFFF" />
-            <circle cx="133" cy="45.1" r="0.4" fill="#FFFFFF" opacity="0.55" />
+            {full && <circle cx="133" cy="45.1" r="0.4" fill="#FFFFFF" opacity="0.55" />}
           </g>
 
           <g {...rig("beak")}>
@@ -248,14 +265,16 @@ export function Kingfisher({ pose = "perched", title, className }: KingfisherPro
               strokeOpacity="0.7"
               strokeWidth="0.7"
             />
-            <path
-              d={BEAK_RIDGE}
-              fill="none"
-              stroke="#9AA3B2"
-              strokeOpacity="0.5"
-              strokeWidth="0.8"
-              strokeLinecap="round"
-            />
+            {full && (
+              <path
+                d={BEAK_RIDGE}
+                fill="none"
+                stroke="#9AA3B2"
+                strokeOpacity="0.5"
+                strokeWidth="0.8"
+                strokeLinecap="round"
+              />
+            )}
           </g>
         </g>
       </g>

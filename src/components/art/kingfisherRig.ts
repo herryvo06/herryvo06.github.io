@@ -19,7 +19,7 @@ export type KingfisherPart = (typeof KINGFISHER_PARTS)[number];
 export type Rigged = KingfisherPart | "root" | "fish";
 export const RIGGED: Rigged[] = ["root", ...KINGFISHER_PARTS, "fish"];
 
-export const KINGFISHER_POSES = ["perched", "alert", "dive", "swim", "holding"] as const;
+export const KINGFISHER_POSES = ["perched", "alert", "dive", "swim", "holding", "nav"] as const;
 export type KingfisherPose = (typeof KINGFISHER_POSES)[number];
 
 /** Rotation (deg), offset, scale and opacity of one part, applied around its joint. */
@@ -83,6 +83,16 @@ const POSES: Record<KingfisherPose, PoseDef> = {
   holding: {
     head: { r: -8, x: -1, y: -1 },
     tail: { r: -4 },
+  },
+  // Compact, upright silhouette for the 36 px depth-nav icon (drawn with detail="simple").
+  nav: {
+    root: { r: -10, x: 4, y: 2 },
+    head: { r: 12, x: 1, y: 2 },
+    body: { sy: 1.04 },
+    wingL: { r: 2, sy: 0.92 },
+    wingR: { r: 2, sy: 0.92 },
+    tail: { r: 10 },
+    fish: { o: 0 },
   },
 };
 
