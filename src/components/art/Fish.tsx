@@ -142,6 +142,9 @@ export interface FishProps {
   scales?: boolean;
   title?: string;
   className?: string;
+  /** Size when nested inside another SVG (e.g. the lake scene), in the parent's units. */
+  width?: number;
+  height?: number;
 }
 
 export function Fish({
@@ -154,6 +157,8 @@ export function Fish({
   scales = true,
   title,
   className,
+  width,
+  height,
 }: FishProps) {
   const shape = SHAPES[species];
   const uid = useId().replace(/:/g, "");
@@ -228,6 +233,8 @@ export function Fish({
       ref={svgRef}
       viewBox="0 0 120 60"
       className={className}
+      width={width}
+      height={height}
       overflow="visible"
       xmlns="http://www.w3.org/2000/svg"
       {...(title ? { role: "img", "aria-label": title } : { "aria-hidden": true })}

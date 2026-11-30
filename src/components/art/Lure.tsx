@@ -9,7 +9,18 @@ import { runWhileVisible } from "./artLoops";
  */
 export const LURE_EYE = { x: 20, y: 4.6 };
 
-export function Lure({ idle = true, className }: { idle?: boolean; className?: string }) {
+export function Lure({
+  idle = true,
+  className,
+  width,
+  height,
+}: {
+  idle?: boolean;
+  className?: string;
+  /** Size when nested inside another SVG, in the parent's units. */
+  width?: number;
+  height?: number;
+}) {
   const uid = useId().replace(/:/g, "");
   const id = (name: string) => `lure-${uid}-${name}`;
   const svgRef = useRef<SVGSVGElement>(null);
@@ -40,6 +51,8 @@ export function Lure({ idle = true, className }: { idle?: boolean; className?: s
       ref={svgRef}
       viewBox="0 0 40 40"
       className={className}
+      width={width}
+      height={height}
       overflow="visible"
       aria-hidden
       xmlns="http://www.w3.org/2000/svg"

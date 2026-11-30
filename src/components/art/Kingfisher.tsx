@@ -47,6 +47,9 @@ export interface KingfisherProps {
   /** Accessible name; without it the bird is decorative. */
   title?: string;
   className?: string;
+  /** Size when nested inside another SVG (e.g. the lake scene), in the parent's units. */
+  width?: number;
+  height?: number;
 }
 
 /** Head-tilt pivot and eyelid hinge, in viewBox units. */
@@ -71,6 +74,8 @@ export function Kingfisher({
   duration = 0.6,
   title,
   className,
+  width,
+  height,
 }: KingfisherProps) {
   const full = detail === "full";
   const uid = useId().replace(/:/g, "");
@@ -187,6 +192,8 @@ export function Kingfisher({
       ref={svgRef}
       viewBox={framing === "tight" ? "46 16 164 128" : "0 0 240 180"}
       className={className}
+      width={width}
+      height={height}
       overflow="visible"
       xmlns="http://www.w3.org/2000/svg"
       {...(title ? { role: "img", "aria-label": title } : { "aria-hidden": true })}
