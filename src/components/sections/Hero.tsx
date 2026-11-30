@@ -798,7 +798,7 @@ function RotatingFacts({ facts, reduced }: { facts: string[]; reduced: boolean }
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="mt-5 min-h-[1.6em] font-mono text-[15px] text-kf-blue lg:text-[17px]"
+      className="mt-5 min-h-[3.2em] font-mono xl:min-h-[1.6em] text-[15px] text-kf-blue lg:text-[17px]"
     >
       <span aria-hidden>
         {reduced ? fact : <Typed key={index} text={fact} />}
