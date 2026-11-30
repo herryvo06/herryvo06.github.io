@@ -376,7 +376,7 @@ Copy **character for character** from the résumé:
 - [ ] Disclosures are keyboard operable with `aria-expanded`.
 
 ### 8.4 Tech Stack & Ecosystem · `08m` (D9, D10)
-**Layout:** a table-like grid of exactly **8 groups** (left: emoji + group name; right: badges), styled as glass rows. Badges have an icon (Simple Icons SVG, monochrome, tinted) + name.
+**Layout:** a table-like grid of exactly **8 groups** (left: emoji + group name; right: badges), styled as glass rows. Badges have an icon (Simple Icons SVG, monochrome, tinted) + name. Tools Simple Icons does not cover (SQL, Delta Lake, Apache Iceberg, dbt Core, Fivetran, Dagster, Power BI, Excel, Tableau, Looker Studio, AWS (S3)) get **custom hand-built glyphs** in the same style (24×24 `viewBox`, single-colour path, tinted like the rest): original marks that evoke the tool, not copies of its trademark (D17). In `site.ts` their `icon` is `"custom:<slug>"`.
 **Two tiers:** `heavy` = heavily used (larger badge, full colour, subtle glow) · `regular` = regularly used (smaller badge, muted). Legend above the grid: `● Heavily used  ○ Regularly used`.
 Hover/focus shows a tooltip "Used in: …" when `usedIn` is set.
 
@@ -554,7 +554,7 @@ The site validates this shape at build time (zod or a hand-written guard) and fa
 ## 10. Site architecture (`herryvo06/herryvo06.github.io`)
 
 ### 10.1 Stack (D16)
-Vite · React 19 · TypeScript (strict) · Tailwind CSS v4 · **GSAP + ScrollTrigger** (`@gsap/react`) · React Router (only `/preview` in dev and 404) · Vitest + Testing Library · ESLint + Prettier · `@fontsource/bricolage-grotesque`, `@fontsource/inter`, `@fontsource/jetbrains-mono` · Simple Icons (SVG paths) for tool logos · GitHub Pages via GitHub Actions.
+Vite · React 19 · TypeScript (strict; TypeScript 7 type-checks the build, TypeScript 6 stays only for typescript-eslint, D18) · Tailwind CSS v4 · **GSAP + ScrollTrigger** (`@gsap/react`) · React Router (only `/preview` in dev and 404) · Vitest + Testing Library · ESLint + Prettier · `@fontsource/bricolage-grotesque`, `@fontsource/inter`, `@fontsource/jetbrains-mono` · Simple Icons (SVG paths) for tool logos · GitHub Pages via GitHub Actions.
 Python 3.12 is used only for `scripts/` (Dickson roots, image conversion).
 
 ### 10.2 Repo layout
@@ -730,6 +730,8 @@ Each phase: implement → `npm run lint` + `npm test -- --run` + `npm run build`
 | D14 | Contact: floats (Email, LinkedIn, GitHub, Résumé) + Tackle Box via GitHub issues; Herry answers within ~1 week; no booking link. |
 | D15 | Dickson golden fish swims through the real roots of D₄,₁(x) = x⁴ − 3x² + 1 (±φ, ±1/φ); rare, avoids the lure, catchable; reveal-button fallback. Presented at both Rose-Hulman 2026 and WIMIN 2026. |
 | D16 | Vite + React + TS + Tailwind + GSAP; top priority: a beautiful, impressive UI. |
+| D17 | (2026-11-30, Phase 0 review) Tools missing from Simple Icons get custom hand-built glyphs instead of monograms. |
+| D18 | (2026-11-30, Phase 0 review) Vitest 5 + jest-dom 8; TypeScript 7 for the build type-check, TypeScript 6 kept for ESLint until typescript-eslint supports TS 7. |
 
 ---
 
