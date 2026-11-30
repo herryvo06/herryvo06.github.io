@@ -342,7 +342,20 @@ export const site: Site = {
         // Next step is T7: added once Herry confirms it.
         change:
           'KNOMAD stores "not reported" as 0; Cambodia (~2019) and Indonesia (~2005) show series revisions; FDI is net and volatile, so the comparison is order of magnitude.',
-        figures: [],
+        figures: [
+          {
+            src: "/projects/sea/01_vietnam_remittance_trend.webp",
+            alt: "Line chart of remittance inflows to Vietnam, 2000–2024, in US$ million: from 1,585 in 2000 to 16,000 in 2024, with year-on-year declines marked in 2001, 2009, 2012, 2015 and 2020.",
+          },
+          {
+            src: "/projects/sea/02_remittances_vs_fdi.webp",
+            alt: "Line chart comparing Vietnam's remittances and FDI net inflows, 2000–2024, in US$ million: the two track closely until 2014, after which FDI pulls ahead, reaching about 20,000 against 16,000 for remittances in 2024.",
+          },
+          {
+            src: "/projects/sea/04_asean_2024_ranking.webp",
+            alt: "Bar chart of ASEAN remittance inflows in 2024, in US$ million: Philippines 40,279, Indonesia 16,038, Vietnam 16,000 (third, highlighted), Thailand 9,584, then Cambodia, Malaysia, Myanmar, Lao PDR, Timor-Leste and Brunei.",
+          },
+        ],
       },
     },
     {

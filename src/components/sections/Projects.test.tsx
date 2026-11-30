@@ -74,7 +74,18 @@ describe("CaseStudyDialog figures", () => {
   });
 
   it("omits the figures group when there are none", () => {
-    render(<CaseStudyDialog project={site.projects[0]} onClose={() => {}} />);
+    const dickson = site.projects.find((p) => p.id === "dickson")!;
+    render(<CaseStudyDialog project={dickson} onClose={() => {}} />);
     expect(screen.queryByRole("group", { name: ui.projects.dialog.figures })).toBeNull();
+  });
+
+  it("shows the three SEA figures from the repo", () => {
+    const sea = site.projects.find((p) => p.id === "sea")!;
+    render(<CaseStudyDialog project={sea} onClose={() => {}} />);
+    expect(
+      screen
+        .getAllByRole("img")
+        .filter((el) => el.getAttribute("src")?.startsWith("/projects/sea/")),
+    ).toHaveLength(3);
   });
 });
