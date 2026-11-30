@@ -650,6 +650,12 @@ export function Hero() {
         </g>
       </svg>
 
+      {/* Soft hand-off from the hero's lake bed to the page water behind About. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-28 bg-gradient-to-b from-transparent to-[color-mix(in_srgb,var(--surface)_80%,var(--water-bronze))]"
+      />
+
       {/* Text block, centred-left in the sky (8.1). */}
       <div className="relative z-10 mx-auto max-w-(--container-content) px-5 pt-[9vh] lg:px-12">
         <h1 className="font-display text-[clamp(56px,7.5vw,112px)] leading-[0.95] font-extrabold tracking-tight text-ink">
