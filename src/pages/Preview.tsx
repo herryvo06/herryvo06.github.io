@@ -6,6 +6,7 @@ import { Fish, type FishSpecies } from "../components/art/Fish";
 import { GoldenFish } from "../components/art/GoldenFish";
 import { LURE_EYE, Lure } from "../components/art/Lure";
 import { Rod } from "../components/art/Rod";
+import { Hero } from "../components/sections/Hero";
 import { ROD_PERCH_T, ROD_VIEWBOX, rodPoint, rodTip } from "../components/art/rodGeometry";
 
 /**
@@ -112,6 +113,21 @@ function Rig({ bend, idle }: { bend: number; idle: boolean }) {
 }
 
 export default function Preview() {
+  // /preview?hero shows the hero alone, full screen, as it will sit at the top of Home.
+  if (new URLSearchParams(window.location.search).has("hero")) {
+    return (
+      <main id="main">
+        <section id="surface" aria-label="Hero preview">
+          <Hero />
+        </section>
+        <div id="contact" className="h-screen" />
+      </main>
+    );
+  }
+  return <Gallery />;
+}
+
+function Gallery() {
   const [pose, setPose] = useState<KingfisherPose>("perched");
   const [idle, setIdle] = useState(true);
   const [playing, setPlaying] = useState(false);
@@ -136,6 +152,14 @@ export default function Preview() {
     <main id="main" className="mx-auto max-w-(--container-content) px-12 py-16">
       <p className="depth-tag">Dev only · DESIGN.md 5.6</p>
       <h1 className="mt-2 text-h2">Kingfisher preview</h1>
+      <p className="mt-4">
+        <a href="/preview?hero" className="text-kf-blue underline underline-offset-4">
+          Phase 3 · open the hero full screen →
+        </a>
+        <span className="ml-3 text-sm text-ink-muted">
+          (the intro plays once per tab; open a new tab or clear sessionStorage to replay)
+        </span>
+      </p>
 
       <section aria-labelledby="switcher" className="mt-12">
         <h2 id="switcher" className="text-2xl">
