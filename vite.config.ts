@@ -12,5 +12,6 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     css: false,
     passWithNoTests: true,
+    exclude: ["**/node_modules/**", "**/dist/**", ".claude/**"],
   },
 });
