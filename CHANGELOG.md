@@ -19,3 +19,10 @@
 - `detail="simple"` and `framing="tight"` for the 36 px nav icon.
 - Dev-only `/preview` gallery: pose switcher, dive sequence, every pose on dark water and on light, nav icon sizes.
 - Added `src/lib/gsap.ts`, `src/lib/useReducedMotion.ts` and kingfisher tests.
+
+## Phase 2 · Fish, rod, lure · 2026-11-30
+- `scripts/dickson_roots.py` builds D₄,₁ from the Dickson formula and computes its roots with NumPy into `src/data/dickson.json` (±φ, ±1/φ); tests check |f(r)| < 1e-9 and reciprocal pairs.
+- `Fish` in three species (slim, round, long) with rigged tail, dorsal and pectoral fins; swim cycle runs only while visible.
+- `GoldenFish` (gold palette, gradient glow) and `DicksonFish` (golden spiral and golden-angle scale texture, halo, drifting light trail).
+- `Rod` (tapered bamboo with nodes, guides, cork grip, `bend`) with `rodGeometry` attach points; `Lure` fly in kingfisher colours.
+- `/preview`: fish on dark and light, swim toggle, rod bend slider, rod + kingfisher + line + lure composite.
