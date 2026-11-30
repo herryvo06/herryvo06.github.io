@@ -1,371 +1,575 @@
 /**
- * All visitor-facing copy and data for the site (DESIGN.md section 6).
- * Components never hard-code text. Sources: DESIGN.md, public/resume.pdf and the
- * Southeast-Asia-Financial-Flows-Analytics README. Never invent facts here.
- *
- * Unfilled TODOs (DESIGN.md T1–T10) are simply absent, and the UI hides what needs them.
+ * All visitor-facing copy and data for the site (DESIGN.md 9.1).
+ * Components never hard-code text. Sources: DESIGN.md, public/resume.pdf, public/dickson.pdf.
+ * Never invent facts here. Unfilled [TODO]s (DESIGN.md 15) are absent, never placeholders.
  */
 
-// ── Types ────────────────────────────────────────────────────────────────────
+export type Tier = "heavy" | "regular";
+export type Depth = "bronze" | "silver" | "gold";
 
-export type CaseStudy = {
-  slug: string;
-  title: string;
-  label: string;
-  question: string;
-  data?: string;
-  approach: string[];
-  approachSteps?: string[];
-  results: { label: string; value: string }[];
-  resultNotes?: string[];
-  judgement?: string;
-  nextTime?: string;
-  stack: string[];
-  image?: { src: string; alt: string; width: number; height: number };
-  links: { label: string; url: string }[];
-  status: "done" | "in-progress";
-};
+export interface Site {
+  meta: { title: string; description: string; url: string; ogImage: string };
+  person: { displayName: string; fullName: string; school: string; target: string };
+  links: {
+    github: string;
+    linkedin: string;
+    email: string;
+    resume: string;
+    source: string;
+    tackleBoxNew: string;
+    tackleBoxAll: string;
+  };
+  hero: { tagline: string; rotatingFacts: string[]; ctas: { resume: string; contact: string } };
+  about: {
+    bio: string[];
+    bioIsDraft: boolean;
+    keywords: string[];
+    catchLog: { title: string; detail: string; year?: string }[];
+  };
+  experience: {
+    group: "now" | "before";
+    title: string;
+    org: string;
+    location: string;
+    dates: string;
+    highlight: string;
+    stack: string[];
+    bullets: string[];
+    advisor?: string;
+  }[];
+  stack: {
+    group: string;
+    emoji: string;
+    /** `icon` is a Simple Icons slug, or "custom:<slug>" for a hand-built glyph (DESIGN.md 8.4, D17). */
+    tools: { name: string; icon: string; tier: Tier; enabled: boolean; usedIn?: string[] }[];
+  }[];
+  projects: {
+    id: string;
+    name: string;
+    species: string;
+    spot: string;
+    bait: string[];
+    weight: string;
+    depth: Depth;
+    links: { label: string; href: string }[];
+    caseStudy: {
+      question: string;
+      data: string;
+      approach: string;
+      diagram: string[];
+      result: string[];
+      change: string;
+      figures: { src: string; alt: string }[];
+    };
+  }[];
+  ghostCard: { title: string; subtitle: string };
+  contact: {
+    heading: string;
+    line: string;
+    tackleBox: { heading: string; text: string; button: string; empty: string };
+  };
+  dickson: { revealLabel: string; caughtTitle: string; steps: { title: string; body: string }[] };
+  nav: { id: string; depth: string; label: string }[];
+}
 
-export type Role = {
-  title: string;
-  org: string;
-  location: string;
-  start: string;
-  end: string;
-  line: string;
-  stack: string[];
-};
+const tool = (
+  name: string,
+  icon: string,
+  tier: Tier = "regular",
+  usedIn?: string[],
+): Site["stack"][number]["tools"][number] => ({
+  name,
+  icon,
+  tier,
+  enabled: true,
+  ...(usedIn ? { usedIn } : {}),
+});
 
-export type Catch = {
-  id: string;
-  size: "big" | "medium" | "small" | "golden";
-  title: string;
-  body: string;
-  metric?: string;
-  url?: string;
-};
+export const site: Site = {
+  meta: {
+    title: "Herry Vo · Data Engineering",
+    description:
+      "Uy (Herry) Vo, Math + CS student at Knox College building data pipelines. Seeking Summer 2027 Data Engineering internships.",
+    url: "https://herryvo06.github.io",
+    ogImage: "https://herryvo06.github.io/og.png",
+  },
 
-export type FlowStage = "source" | "ingest" | "clean" | "ingest-clean" | "model" | "serve";
+  person: {
+    displayName: "Herry Vo",
+    fullName: "Uy (Herry) Vo",
+    school:
+      "Knox College, Galesburg, IL · B.S. Mathematics and Computer Science · Expected June 2029 · GPA 4.0/4.0",
+    target: "Summer 2027 Data Engineering internships",
+  },
 
-export type FlowTab = {
-  id: string;
-  label: string;
-  /** `why` is TODO T6: the note card stays hidden until it is filled. */
-  nodes: { stage: FlowStage; label: string; why?: string }[];
-};
-
-// ── Profile ──────────────────────────────────────────────────────────────────
-
-export const profile = {
-  name: "Uy (Herry) Vo",
-  shortName: "Herry Vo",
-  logo: "HV",
-  logoIcon: "🎣",
-  role: "Data Engineering · Math + CS @ Knox College",
-  status: "🎣 Seeking Summer 2027 Data Engineering internships",
-  email: "syquocuyvo@gmail.com",
-  resumeUrl: "/resume.pdf",
   links: {
     github: "https://github.com/herryvo06",
     linkedin: "https://www.linkedin.com/in/herryvo/",
-    site: "https://herryvo06.github.io",
+    email: "mailto:syquocuyvo@gmail.com",
+    resume: "/resume.pdf",
     source: "https://github.com/herryvo06/herryvo06.github.io",
+    tackleBoxNew: "https://github.com/herryvo06/herryvo06/issues/new?template=bait.yml",
+    tackleBoxAll: "https://github.com/herryvo06/herryvo06/issues",
   },
-  typedFacts: [
-    "Grew up on the Lam River, Nghệ An, Vietnam",
-    "4.0 GPA · Math + Computer Science",
-    "Traced $16B of remittances flowing home",
-    "Presented at the Rose-Hulman Math Conference 2026",
-    "Planted 300 trees for a school in Sa Pa",
+
+  // Drafts (DESIGN.md 8.1, T3): Herry will rewrite.
+  hero: {
+    tagline: "I dive through raw data to land the insight.",
+    rotatingFacts: [
+      "Data Engineering intern-to-be · Summer 2027",
+      "Math + CS @ Knox College · 4.0 GPA",
+      "Traced $16B of remittances into Vietnam with a Python ETL pipeline",
+      "Presented Dickson polynomial research at 2 math conferences (Rose-Hulman & WIMIN 2026)",
+    ],
+    ctas: { resume: "Download Résumé", contact: "Cast me a message" },
+  },
+
+  about: {
+    // Draft (DESIGN.md 8.2, T4): ships only if Herry approves it.
+    bio: [
+      "I'm Herry, a Math + CS student at Knox College who likes finding the structure hidden in messy data.",
+      "I build pipelines that turn raw sources into numbers people can trust.",
+      "I'm looking for a Summer 2027 Data Engineering internship, on my way to Analytics Engineering.",
+    ],
+    bioIsDraft: true,
+    keywords: ["ETL Pipelines", "SQL", "Data Modeling", "Python", "Math Research"],
+    // Years marked [TODO] (T5) are omitted until Herry fills them in.
+    catchLog: [
+      { title: "Dean's List", detail: "3 terms, Knox College" },
+      { title: "Knox Trustees Scholar", detail: "Knox College" },
+      { title: "Land of Lincoln Award", detail: "Knox College" },
+      {
+        title: "Presenter",
+        detail: "Rose-Hulman Undergraduate Mathematics Conference",
+        year: "2026",
+      },
+      {
+        title: "Presenter",
+        detail: "Undergraduate Mathematics Conference, WIMIN",
+        year: "Sep 2026",
+      },
+      { title: "Certification", detail: "Google Data Analytics" },
+      { title: "Certification", detail: "HackerRank SQL (Advanced)" },
+      { title: "Certification", detail: "CodePath TIP 103 · AI 201" },
+    ],
+  },
+
+  // Character for character from the résumé (DESIGN.md 8.3); checked against resume-facts.json.
+  experience: [
+    {
+      group: "now",
+      title: "Data Support Assistant",
+      org: "ITS Team, Knox College",
+      location: "Galesburg, IL",
+      dates: "Sep 2026 – Present",
+      highlight:
+        "Excel VBA macros classify 100+ Jira records monthly, saving 3 hours per reporting cycle.",
+      stack: ["Excel", "VBA", "Jira", "Reftab"],
+      bullets: [
+        "Resolve 30+ Jira Service Desk tickets weekly by diagnosing Wi-Fi connectivity, account access, and device configuration issues, documenting troubleshooting steps and resolution outcomes",
+        "Develop Excel VBA macros to standardize incident categories, classify 100+ Jira records monthly, and refresh PivotTable summaries of ticket volume and resolution status, saving 3 hours per reporting cycle",
+        "Reconcile Reftab asset IDs, serial numbers, and device assignments against equipment checkout logs, identifying status mismatches and correcting outdated inventory records across 200+ devices",
+      ],
+    },
+    {
+      group: "now",
+      title: "EdTech Analytics Assistant",
+      org: "Brightspace LMS Team, Knox College",
+      location: "Galesburg, IL",
+      dates: "Aug 2026 – Present",
+      highlight:
+        "Analyzed 600+ survey responses with pandas and Seaborn; found 5 usability issues across 4 testing sessions.",
+      stack: ["Python", "pandas", "Seaborn"],
+      bullets: [
+        "Analyze 600+ Brightspace survey responses using pandas and Seaborn to identify recurring navigation and assignment-tracking issues",
+        "Identify 5 usability issues across 4 student testing sessions involving course discovery, module navigation, assignment submission, deadline tracking, and grade access; develop 20+ targeted guides and FAQs",
+      ],
+    },
+    {
+      group: "before",
+      title: "SQL & Database Architecture Extern",
+      org: "Extern | Breaking Games",
+      location: "Remote",
+      dates: "Aug 2026 – Oct 2026",
+      highlight: "Designed a relational MySQL schema for 6 e-commerce datasets.",
+      stack: ["MySQL", "SQL", "HTML"],
+      bullets: [
+        "Designed a relational MySQL schema for 6 e-commerce datasets and wrote SQL queries for sales and marketing analysis",
+        "Analyzed conversion, cart abandonment, and campaign performance metrics to identify customer-behavior trends",
+        "Cross-checked SQL and AI-assisted analyses against source records; developed an HTML dashboard for business stakeholders",
+      ],
+    },
+    {
+      group: "before",
+      title: "Undergraduate Researcher – Dickson Self-reciprocal Polynomials",
+      org: "Knox College",
+      advisor: "Prof. Neranga Fernando",
+      location: "Galesburg, IL",
+      dates: "Nov 2025 – Mar 2026",
+      highlight: "Python + SymPy pipeline to test conjectures; presented at Rose-Hulman 2026.",
+      stack: ["Python", "NumPy", "SymPy", "Matplotlib", "LaTeX"],
+      bullets: [
+        "Built a Python pipeline with NumPy and SymPy to generate Dickson polynomials, automate factorization and root analysis, and computationally test mathematical conjectures",
+        "Visualized polynomial root distributions and symmetry patterns using Matplotlib, translating computational findings into LaTeX proofs and presenting results at the 2026 Rose-Hulman Undergraduate Mathematics Conference",
+      ],
+    },
+    {
+      group: "before",
+      title: "Data Analytics Intern",
+      org: "MathExpress Center",
+      location: "Hanoi, Vietnam",
+      dates: "May 2025 – Aug 2025",
+      highlight: "Power BI dashboards that helped 50+ more students earn A grades.",
+      stack: ["Excel", "Power BI"],
+      bullets: [
+        "Tracked attendance and assessment scores for 300+ students in Excel using PivotTables and VLOOKUP",
+        "Developed Power BI dashboards to identify learning gaps and guide targeted tutoring interventions, contributing to 50+ additional students earning A grades",
+        "Prepared monthly progress reports for 50+ parents, translating academic data into actionable learning recommendations",
+      ],
+    },
   ],
-  typedFactsLabel: "Quick facts about me",
-  pitch:
-    "I turn messy public data into clean, tested pipelines, and I use math to check that the answers hold up.",
-  about:
-    "I grew up in Nghệ An, Vietnam, on the banks of the Lam River, and now study Mathematics and Computer Science at Knox College. I started with spreadsheets for 300+ students at a tutoring center, moved on to Python pipelines for research and World Bank data, and I'm now learning dbt, Airflow and the cloud. When I'm not debugging, I'm usually fishing.",
-  stats: [
-    { value: "4.0", label: "GPA" },
-    { value: "$16B", label: "traced" },
-    { value: "300", label: "trees planted" },
+
+  // Initial tiers from DESIGN.md 8.4; Herry confirms tiers and `enabled` (T6).
+  stack: [
+    {
+      group: "Data Warehouse",
+      emoji: "🏢",
+      tools: [
+        tool("SQL", "custom:sql", "heavy"),
+        tool("MySQL", "mysql", "heavy", ["Breaking Games extern"]),
+        tool("PostgreSQL", "postgresql"),
+        tool("Snowflake", "snowflake"),
+        tool("BigQuery", "googlebigquery"),
+      ],
+    },
+    {
+      group: "Data Lakehouse",
+      emoji: "🌊",
+      tools: [
+        tool("Databricks", "databricks"),
+        tool("DuckDB", "duckdb", "regular", ["The Insight Lake pipeline"]),
+        tool("Delta Lake", "custom:deltalake"),
+        tool("Apache Iceberg", "custom:apacheiceberg"),
+      ],
+    },
+    {
+      group: "Data Processing & Transformation",
+      emoji: "🔄",
+      tools: [
+        tool("Python", "python", "heavy"),
+        tool("pandas", "pandas", "heavy", ["SEA Financial Flows", "Brightspace analysis"]),
+        tool("NumPy", "numpy", "heavy"),
+        tool("dbt Core", "custom:dbt"),
+        tool("Apache Spark", "apachespark"),
+        tool("Kafka", "apachekafka"),
+      ],
+    },
+    {
+      group: "Data Integration & Reverse ETL",
+      emoji: "📥",
+      tools: [tool("Airbyte", "airbyte"), tool("Fivetran", "custom:fivetran")],
+    },
+    {
+      group: "Orchestration",
+      emoji: "⚙️",
+      tools: [tool("Apache Airflow", "apacheairflow"), tool("Dagster", "custom:dagster")],
+    },
+    {
+      group: "BI & Analytics",
+      emoji: "📊",
+      tools: [
+        tool("Power BI", "custom:powerbi", "heavy", ["MathExpress"]),
+        tool("Excel", "custom:excel", "heavy"),
+        tool("Tableau", "custom:tableau"),
+        tool("Looker Studio", "custom:lookerstudio"),
+        tool("Streamlit", "streamlit"),
+      ],
+    },
+    {
+      group: "DevOps & Cloud",
+      emoji: "🚀",
+      tools: [
+        tool("Git", "git", "heavy"),
+        tool("GitHub", "github", "heavy"),
+        tool("GitHub Actions", "githubactions", "regular", ["The Insight Lake pipeline"]),
+        tool("Docker", "docker"),
+        tool("AWS (S3)", "custom:aws"),
+        tool("GCP", "googlecloud"),
+      ],
+    },
+    {
+      group: "AI Tooling",
+      emoji: "🤖",
+      tools: [tool("Claude Code", "claude"), tool("Cursor", "cursor")],
+    },
+  ],
+
+  // DESIGN.md 8.6. Figures are added in Phase 7 from the SEA repo.
+  projects: [
+    {
+      id: "sea",
+      name: "Southeast Asia Financial Flows Analytics",
+      species: "ETL + analysis",
+      spot: "World Bank / KNOMAD (3 datasets)",
+      bait: ["Python", "pandas", "NumPy", "Matplotlib", "Seaborn"],
+      weight: "$1.6B → $16.0B",
+      depth: "gold",
+      links: [
+        {
+          label: "Repo ↗",
+          href: "https://github.com/herryvo06/Southeast-Asia-Financial-Flows-Analytics",
+        },
+      ],
+      caseStudy: {
+        question:
+          "Millions of Vietnamese work abroad and send money home. How big has that flow become, and how does it compare with foreign investment and with Vietnam's neighbors?",
+        data: "KNOMAD inward remittance flows (2000–2024, ~210 economies, xlsx); World Bank WDI FDI net inflows and GDP (csv). Integrated into 275 country-year records across 11 Southeast Asian economies (2000–2024).",
+        approach: "Built as run_pipeline.py + src/ modules.",
+        diagram: [
+          "raw xlsx/csv",
+          "standardize country identifiers",
+          "handle missing values (KNOMAD zeros treated as missing)",
+          "ASEAN panel",
+          "analysis tables",
+          "figures",
+        ],
+        result: [
+          "Remittances grew 10.1× ($1.6B in 2000 → $16.0B in 2024, 10.1% CAGR).",
+          "In 2024 they were 79% of FDI ($20.2B).",
+          "Vietnam is #3 in ASEAN with an 18% share.",
+          "Relative to GDP, remittances fell from a ~8% peak (2007) to ~3.3% since 2015.",
+        ],
+        // Next step is T7: added once Herry confirms it.
+        change:
+          'KNOMAD stores "not reported" as 0; Cambodia (~2019) and Indonesia (~2005) show series revisions; FDI is net and volatile, so the comparison is order of magnitude.',
+        figures: [
+          {
+            src: "/projects/sea/01_vietnam_remittance_trend.webp",
+            alt: "Line chart of remittance inflows to Vietnam, 2000–2024, in US$ million: from 1,585 in 2000 to 16,000 in 2024, with year-on-year declines marked in 2001, 2009, 2012, 2015 and 2020.",
+          },
+          {
+            src: "/projects/sea/02_remittances_vs_fdi.webp",
+            alt: "Line chart comparing Vietnam's remittances and FDI net inflows, 2000–2024, in US$ million: the two track closely until 2014, after which FDI pulls ahead, reaching about 20,000 against 16,000 for remittances in 2024.",
+          },
+          {
+            src: "/projects/sea/04_asean_2024_ranking.webp",
+            alt: "Bar chart of ASEAN remittance inflows in 2024, in US$ million: Philippines 40,279, Indonesia 16,038, Vietnam 16,000 (third, highlighted), Thailand 9,584, then Cambodia, Malaysia, Myanmar, Lao PDR, Timor-Leste and Brunei.",
+          },
+        ],
+      },
+    },
+    {
+      id: "dickson",
+      name: "Dickson Self-reciprocal Polynomials",
+      species: "Math research",
+      spot: "Dickson polynomials generated with SymPy",
+      bait: ["Python", "NumPy", "SymPy", "Matplotlib", "LaTeX"],
+      weight: "complete classification over ℤ, ℤ₂, ℤₚ (p ≥ 5)",
+      depth: "gold",
+      links: [{ label: "Slides ↗", href: "/dickson.pdf" }],
+      caseStudy: {
+        question:
+          "When is the Dickson polynomial of the (k+1)-th kind, Dₙ,ₖ(x), self-reciprocal (palindromic coefficients) over ℤ and over ℤₚ?",
+        data: "Families of Dₙ,ₖ(x) = Σ_{i=0}^{⌊n/2⌋} ((n − ki)/(n − i)) · C(n − i, i) · (−1)^i · x^{n−2i}, generated and factored programmatically.",
+        approach:
+          "A Python + NumPy + SymPy pipeline that generates polynomials, automates factorization and root analysis, and tests conjectures; Matplotlib root plots; results turned into LaTeX proofs.",
+        diagram: [
+          "generate polynomials",
+          "factorization and root analysis",
+          "test conjectures",
+          "Matplotlib root plots",
+          "LaTeX proofs",
+        ],
+        result: [
+          "Over ℤ: if Dₙ,ₖ is self-reciprocal then n is even; for even n > 1 it is self-reciprocal iff (k, n) ∈ {(1, 4), (3, 2)}: D₄,₁ = x⁴ − 3x² + 1 and D₂,₃ = x² + 1.",
+          "Over ℤ₂: k = 0 never; k = 1 iff n = 2 or 4.",
+          "Over ℤₚ, p > 5: iff (k, n) ∈ {(1, 4), (3, 2)}. p = 5: a full family classification.",
+          "Over ℤ₃: an open conjecture.",
+          "Presented at the Rose-Hulman Undergraduate Mathematics Conference 2026 and WIMIN 2026 (Sep 26, 2026). Advisor: Prof. Neranga Fernando.",
+        ],
+        change: "Settle characteristic 3; explore applications in coding theory.",
+        figures: [],
+      },
+    },
+  ],
+
+  ghostCard: { title: "More catches coming soon", subtitle: "New projects are on the line." },
+
+  // Reply-time promise is T8: added once Herry confirms it.
+  contact: {
+    heading: "Cast me a message",
+    line: "Open to Summer 2027 Data Engineering internships.",
+    tackleBox: {
+      heading: "Tackle Box · drop a bait",
+      text: "Ask me a data question. I'll answer with a small analysis.",
+      button: "Drop a bait 🪱",
+      empty: "The first catch is waiting for your bait.",
+    },
+  },
+
+  // DESIGN.md 8.8.
+  dickson: {
+    revealLabel: "Reveal the golden fish",
+    caughtTitle: "You caught the rarest fish in the lake.",
+    steps: [
+      {
+        title: "The question",
+        body: "When is the Dickson polynomial of the (k+1)-th kind, Dₙ,ₖ(x), self-reciprocal (palindromic coefficients) over ℤ and over ℤₚ?",
+      },
+      {
+        title: "The pipeline",
+        body: "A Python + NumPy + SymPy pipeline generates the polynomials, automates factorization and root analysis, and tests conjectures.",
+      },
+      {
+        title: "The result",
+        body: "Over ℤ, for even n > 1, Dₙ,ₖ is self-reciprocal iff (k, n) ∈ {(1, 4), (3, 2)}. One of them, D₄,₁(x) = x⁴ − 3x² + 1, has roots ±φ and ±1/φ: the golden ratio.",
+      },
+    ],
+  },
+
+  // DESIGN.md 7 and 7.1, in depth order.
+  nav: [
+    { id: "surface", depth: "0m", label: "Surface" },
+    { id: "about", depth: "2m", label: "About" },
+    { id: "experience", depth: "5m", label: "Experience" },
+    { id: "stack", depth: "8m", label: "Tech stack" },
+    { id: "activity", depth: "12m", label: "GitHub 2026" },
+    { id: "projects", depth: "18m", label: "Projects" },
+    { id: "contact", depth: "↑", label: "Reel it in" },
   ],
 };
 
-// ── Shared UI copy ───────────────────────────────────────────────────────────
+/** Hero interface copy (DESIGN.md 6.2, 8.1, 8.8). */
+export const heroUi = {
+  skip: "Skip intro",
+  sceneLabel:
+    "A night lake in cross-section: a kingfisher perches on a fishing rod above water layered Bronze, Silver and Gold, with a golden fish at the bottom.",
+  social: { github: "GitHub", linkedin: "LinkedIn", email: "Email" },
+  formula: "D₄,₁(x) = x⁴ − 3x² + 1 · roots ±φ, ±1/φ",
+  viewSlides: "View slides",
+  close: "Close",
+};
 
+/**
+ * Interface labels and section headings (DESIGN.md 7, 7.2, 8.9). Appended by Track C.
+ * Kept in its own export so the `Site` interface above stays untouched.
+ */
 export const ui = {
   skipLink: "Skip to content",
-  mainNavLabel: "Main",
-  homeLabel: ", Herry Vo, back to the source",
-  resumeButton: "Résumé",
-  downloadResume: "Download résumé",
-  emailMe: "Email me",
-  github: "GitHub",
-  linkedin: "LinkedIn",
-  scrollCue: "Follow the river",
-  readCaseStudy: "Read the case study",
-  closeCaseStudy: "Close the case study",
-  caseStudyNavLabel: "Case study sections",
-  inProgress: "🚧 in progress",
-  flowTabsLabel: "Choose a project to see how its data flows",
-  newTabHint: "(opens in a new tab)",
-};
-
-export const nav = [
-  { id: "flows", label: "Flows" },
-  { id: "catch", label: "Catch" },
-  { id: "experience", label: "Experience" },
-  { id: "contact", label: "Contact" },
-];
-
-/** River stations, in order from source to sea (RiverLine + section headers). */
-export const sections = {
-  source: { id: "source", km: "KM 0", name: "Source", vn: "Đầu nguồn" },
-  flows: { id: "flows", km: "KM 5", name: "How my data flows", title: "How my data flows" },
-  catch: { id: "catch", km: "KM 20", name: "The Catch", title: "The Catch", vn: "Mẻ cá" },
-  experience: { id: "experience", km: "KM 30", name: "Downstream", title: "Downstream" },
-  contact: {
-    id: "contact",
-    km: "KM 50",
-    name: "The sea",
-    vn: "Cửa Hội",
-    title: "You've reached the sea. Let's talk.",
+  wordmark: "Herry Vo",
+  resumeButton: "Résumé ↓",
+  sectionsNavLabel: "Sections",
+  mobileNav: { open: "Open section menu", close: "Close section menu", title: "Jump to a section" },
+  sections: {
+    about: { tag: "02m", heading: "About" },
+    experience: { tag: "05m · Bronze", heading: "Experience" },
+    stack: { tag: "08m · Bronze → Silver", heading: "Tech Stack & Ecosystem" },
+    activity: { tag: "12m · Silver", heading: "GitHub Activity 2026" },
+    projects: { tag: "18m · Gold", heading: "Projects" },
+    contact: { tag: "↑ · Surface", heading: "Reel it in" },
   },
-} as const;
-
-export const sectionOrder = ["source", "flows", "catch", "experience", "contact"] as const;
-
-// ── KM 5 · How my data flows ─────────────────────────────────────────────────
-
-export const flowIntro =
-  "Every pipeline starts upstream. Pick a project and follow its data to the sea.";
-
-export const stageNames: Record<FlowStage, string> = {
-  source: "Sources",
-  ingest: "Ingest",
-  clean: "Clean",
-  "ingest-clean": "Ingest · Clean",
-  model: "Model",
-  serve: "Serve",
-};
-
-export const flows: FlowTab[] = [
-  {
-    id: "sea-flows",
-    label: "SEA Financial Flows",
-    nodes: [
-      { stage: "source", label: "World Bank WDI CSV · KNOMAD XLSX" },
-      { stage: "ingest", label: "Python" },
-      { stage: "clean", label: "pandas: country IDs standardised, zeros → missing" },
-      { stage: "model", label: "275-row country-year panel" },
-      { stage: "serve", label: "Matplotlib / Seaborn figures · CSV / JSON tables" },
-    ],
+  footer: {
+    label: "Footer",
+    email: "Email",
+    linkedin: "LinkedIn",
+    github: "GitHub",
+    resume: "Résumé",
+    source: "Source on GitHub",
+    copyright: "© 2026 Herry Vo",
   },
-  {
-    id: "breaking-games",
-    label: "Breaking Games",
-    nodes: [
-      { stage: "source", label: "6 e-commerce datasets" },
-      { stage: "ingest-clean", label: "MySQL relational schema" },
-      { stage: "model", label: "SQL conversion, cart-abandonment and campaign metrics" },
-      { stage: "serve", label: "HTML stakeholder dashboard" },
-    ],
+  notFound: { title: "Nothing biting here.", button: "Back to the surface" },
+  about: {
+    anglerHeading: "The Angler",
+    portraitAlt: "Portrait of Herry Vo",
+    catchLogHeading: "Catch Log",
+    keywordsLabel: "Focus areas",
   },
-  {
-    id: "knox-its",
-    label: "Knox ITS",
-    nodes: [
-      { stage: "source", label: "Jira Service Desk tickets" },
-      { stage: "ingest-clean", label: "Excel VBA macros (100+ records/month)" },
-      { stage: "model", label: "Standardised incident categories" },
-      { stage: "serve", label: "PivotTable reports (saves 3 h per cycle)" },
-    ],
+  experience: {
+    now: "Now",
+    before: "Before",
+    advisor: "Advisor:",
+    showDetails: "Show résumé bullets",
+    hideDetails: "Hide résumé bullets",
+    stackLabel: "Stack",
   },
-  {
-    id: "dickson",
-    label: "Dickson",
-    nodes: [
-      { stage: "source", label: "Polynomial parameters" },
-      { stage: "ingest-clean", label: "Python, NumPy, SymPy" },
-      { stage: "model", label: "Factorisation and root analysis" },
-      { stage: "serve", label: "Matplotlib plots → LaTeX proofs" },
-    ],
+  stack: {
+    groupsLabel: "Tools by group",
+    legendHeavy: "Heavily used",
+    legendRegular: "Regularly used",
+    srHeavy: "heavily used",
+    srRegular: "regularly used",
+    usedIn: "Used in:",
   },
-];
-
-// ── KM 20 · The Catch ────────────────────────────────────────────────────────
-
-export const caseStudyHeadings = {
-  question: "The question",
-  data: "The data",
-  approach: "The approach",
-  result: "The result",
-  nextTime: "What I'd change",
-  links: "Links",
-};
-
-/** Short labels for the expanded case study's sticky mini-nav (wireframe 4.1). */
-export const caseStudyNav = {
-  question: "Question",
-  data: "Data",
-  approach: "Approach",
-  result: "Result",
-  nextTime: "Next time",
-  links: "Links",
-};
-
-export const caseStudies: CaseStudy[] = [
-  {
-    slug: "southeast-asia-financial-flows",
-    title: "Southeast Asia Financial Flows",
-    label: "Case study · Data pipeline",
-    question:
-      "How much money flows home to Vietnam, and how does it compare with foreign investment?",
-    data: "3 World Bank / KNOMAD datasets → 275 country-year records, 11 ASEAN economies, 2000–2024.",
-    approach: [
-      "A Python ETL pipeline: one command (run_pipeline.py) rebuilds every table and figure.",
-      "The wide World Bank tables become a tidy country-year panel, with country names harmonised through ISO codes.",
-    ],
-    approachSteps: ["run_pipeline.py", "src/data.py", "analysis.py", "viz.py"],
-    judgement:
-      "KNOMAD stores “not reported” as 0 for some economies, so I treat zeros as missing. Cambodia and Indonesia show series breaks, so I flagged their growth numbers.",
-    results: [
-      { value: "$16.0B", label: "remittances in 2024" },
-      { value: "10.1×", label: "growth since 2000" },
-      { value: "#3", label: "in ASEAN" },
-    ],
-    resultNotes: [
-      "Remittances grew from US$1.6B (2000) to US$16.0B (2024): 10.1×, a 10.1% compound annual growth rate.",
-      "In 2024 they were 79% of foreign direct investment, the same order of magnitude.",
-      "Vietnam ranks #3 in ASEAN, with an 18% share of the region's remittances.",
-      "Relative to GDP, remittances peaked near 8% in 2007 and settled around 3.3%, because the economy grew even faster.",
-    ],
-    nextTime:
-      "Move the cleaning into SQL/dbt models with tests, schedule a yearly refresh, and add a small dashboard.",
-    stack: ["Python", "pandas", "NumPy", "Matplotlib", "Seaborn"],
-    image: {
-      src: "/projects/vietnam-remittance-trend.webp",
-      alt: "Line chart of remittance inflows to Vietnam from 2000 to 2024, rising from 1,585 to 16,000 million US dollars, with year-on-year declines marked in 2001, 2009, 2012, 2015 and 2020.",
-      width: 1200,
-      height: 650,
+  activity: {
+    sampleBadge: "Sample data",
+    refreshing: "Data refreshing",
+    contributionsSuffix: "contributions · 2026",
+    contributionOne: "contribution",
+    contributionMany: "contributions",
+    calendarTable: "Contribution calendar as a table, by month",
+    calendarLabel: "Contribution calendar. Use the arrow keys to move between days.",
+    currentStreak: "Current streak",
+    longestStreak: "Longest streak",
+    activeDays: "Active days",
+    dayOne: "day",
+    dayMany: "days",
+    less: "Less",
+    more: "More",
+    rhythmToggle: "Weekly rhythm and monthly numbers",
+    weekdayHeading: "Contributions by weekday",
+    weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    monthlyHeading: "Contributions by month",
+    colMonth: "Month",
+    colCount: "Contributions",
+    statsHeading: "GitHub stats",
+    stats: {
+      contributions: "Contributions",
+      commits: "Commits authored",
+      pullRequests: "Pull requests",
+      issues: "Issues opened",
+      repos: "Repos contributed to",
+      stars: "Stars earned",
     },
-    links: [
-      {
-        label: "Repo",
-        url: "https://github.com/herryvo06/Southeast-Asia-Financial-Flows-Analytics",
-      },
-    ],
-    status: "done",
+    languagesHeading: "Top languages",
+    bySize: "By size",
+    byRepo: "By repo",
+    refreshed: {
+      now: "Refreshed just now",
+      minute: ["Refreshed 1 minute ago", "Refreshed {n} minutes ago"],
+      hour: ["Refreshed 1 hour ago", "Refreshed {n} hours ago"],
+      day: ["Refreshed 1 day ago", "Refreshed {n} days ago"],
+    },
+    viewOnGithub: "View on GitHub ↗",
+    footnote:
+      "From the GitHub API via a Python + DuckDB medallion pipeline in my profile repository. Private repositories count as numbers only.",
   },
-  {
-    slug: "dickson-polynomials",
-    title: "Dickson Self-Reciprocal Polynomials",
-    label: "Case study · Math research",
-    question: "Can computation help test conjectures about Dickson self-reciprocal polynomials?",
-    approach: [
-      "A Python pipeline (NumPy, SymPy) that generates Dickson polynomials and automates factorisation and root analysis.",
-    ],
-    results: [{ value: "2026", label: "Rose-Hulman conference talk" }],
-    resultNotes: [
-      "Root-distribution and symmetry plots, turned into LaTeX proofs.",
-      "Presented at the 2026 Rose-Hulman Undergraduate Mathematics Conference.",
-    ],
-    stack: ["Python", "NumPy", "SymPy", "Matplotlib", "LaTeX"],
-    links: [
-      {
-        label: "Conference post",
-        url: "https://www.linkedin.com/feed/update/urn:li:activity:7444042540237873152/",
-      },
-    ],
-    status: "done",
+  projects: {
+    species: "Species",
+    spot: "Spot",
+    bait: "Bait",
+    weight: "Weight",
+    depth: "Depth",
+    readCaseStudy: "Read the case study",
+    depthNames: { bronze: "Bronze", silver: "Silver", gold: "Gold" },
+    depthEmoji: { bronze: "🥉", silver: "🥈", gold: "🥇" },
+    depthMeaning: {
+      bronze: "code runs",
+      silver: "README + tests",
+      gold: "measurable result + case study",
+    },
+    dialog: {
+      question: "The question",
+      data: "The data",
+      approach: "The approach",
+      result: "The result",
+      change: "What I'd change",
+      figures: "Figures",
+      close: "Close case study",
+      diagram: "Pipeline steps",
+    },
   },
-  {
-    slug: "bite-forecast",
-    title: "Bite Forecast",
-    label: "Next project",
-    question: "Currently being built: Bite Forecast, a fishing-conditions ELT pipeline.",
-    approach: [],
-    results: [],
-    stack: [],
-    links: [],
-    status: "in-progress",
+  tackle: {
+    catchesHeading: "Catches",
+    seeAll: "See all",
   },
-];
-
-// ── KM 30 · Downstream (titles, orgs, locations, dates exactly as on the résumé) ──
-
-export const roles: Role[] = [
-  {
-    title: "Data Support Assistant",
-    org: "ITS Team, Knox College",
-    location: "Galesburg, IL",
-    start: "Sep 2026",
-    end: "Present",
-    line: "Built Excel VBA macros that classify 100+ Jira records a month, saving 3 hours per reporting cycle.",
-    stack: ["Excel VBA", "Jira", "Reftab"],
-  },
-  {
-    title: "EdTech Analytics Assistant",
-    org: "Brightspace LMS Team, Knox College",
-    location: "Galesburg, IL",
-    start: "Aug 2026",
-    end: "Present",
-    line: "Analysed 600+ Brightspace survey responses with pandas and Seaborn.",
-    stack: ["pandas", "Seaborn"],
-  },
-  {
-    title: "SQL & Database Architecture Extern",
-    org: "Extern | Breaking Games",
-    location: "Remote",
-    start: "Aug 2026",
-    end: "Oct 2026",
-    line: "Designed a relational MySQL schema for 6 e-commerce datasets.",
-    stack: ["MySQL", "SQL", "HTML"],
-  },
-  {
-    title: "Undergraduate Researcher – Dickson Self-reciprocal Polynomials",
-    org: "Knox College | Advisor: Prof. Neranga Fernando",
-    location: "Galesburg, IL",
-    start: "Nov 2025",
-    end: "Mar 2026",
-    line: "Built a Python pipeline to test conjectures; presented at Rose-Hulman 2026.",
-    stack: ["Python", "NumPy", "SymPy", "Matplotlib", "LaTeX"],
-  },
-  {
-    title: "Data Analytics Intern",
-    org: "MathExpress Center",
-    location: "Hanoi, Vietnam",
-    start: "May 2025",
-    end: "Aug 2025",
-    line: "Built Power BI dashboards for 300+ students.",
-    stack: ["Excel", "Power BI"],
-  },
-];
-
-// ── KM 50 · Cửa Hội (footer) ────────────────────────────────────────────────
-
-export const footer = {
-  sourceLabel: "Source on GitHub",
-  updatedLabel: "Last updated",
-  builtBy: "Built by Herry Vo",
 };
-
-// ── 404 ──────────────────────────────────────────────────────────────────────
-
-export const notFound = {
-  label: "KM ? · Off the map",
-  title: "This one got away 🎣",
-  body: "The page you were fishing for isn't in this river.",
-  back: "Back to the source",
-};
-
-// ── SEO (index.html must match; a test checks it) ────────────────────────────
-
-export const seo = {
-  title: "Herry Vo · Data Engineering",
-  description:
-    "Uy (Herry) Vo, Math + CS student at Knox College building data pipelines. Seeking Summer 2027 Data Engineering internships.",
-  url: "https://herryvo06.github.io/",
-};
-
-/** Catches for KM 12 (Phase 2). Kept empty in Phase 1. */
-export const catches: Catch[] = [];

@@ -2,6 +2,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Daily rebuild after the profile-repo pipeline refreshes Gold at 06:00 UTC (DESIGN.md 10.4).
+  schedule:
+    - cron: "0 7 * * *"
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,8 +19,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
+        with: { node-version: 22, cache: npm }
       - run: npm ci
+      - run: node scripts/fetch_github_data.mjs
+      - run: npm run lint
       - run: npm test -- --run
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3

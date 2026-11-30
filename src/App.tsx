@@ -1,26 +1,28 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { LazyMotion, MotionConfig, domAnimation } from "framer-motion";
-import { ui } from "./content/site";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 
+// Dev-only art gallery (DESIGN.md 5.6). The DEV check drops it from production builds.
+const Preview = import.meta.env.DEV ? lazy(() => import("./pages/Preview")) : null;
+
 export default function App() {
   return (
-    <LazyMotion features={domAnimation} strict>
-      <MotionConfig reducedMotion="user">
-        <BrowserRouter>
-          <a
-            href="#main"
-            className="sr-only-focusable fixed top-3 left-3 z-[60] rounded-full bg-dusk px-4 py-2 font-semibold text-deep"
-          >
-            {ui.skipLink}
-          </a>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-      </MotionConfig>
-    </LazyMotion>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        {Preview && (
+          <Route
+            path="/preview"
+            element={
+              <Suspense fallback={null}>
+                <Preview />
+              </Suspense>
+            }
+          />
+        )}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </BrowserRouter>
   );
 }

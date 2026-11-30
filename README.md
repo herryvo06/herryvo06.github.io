@@ -1,76 +1,76 @@
-# herryvo06.github.io · "Sông Lam" data river portfolio
+# herryvo06.github.io · "The Insight Lake"
 
-The portfolio of **Uy (Herry) Vo**, Math + CS @ Knox College, seeking Summer 2027 Data Engineering internships.
+The portfolio of **Herry Vo**, Math + CS at Knox College, looking for Summer 2027 Data Engineering internships.
 
 **Live site:** https://herryvo06.github.io · **Résumé:** https://herryvo06.github.io/resume.pdf
 
-Data engineering already speaks the language of rivers: *source, stream, upstream, downstream, lineage*. I grew up on the Lam River in Nghệ An, Vietnam, so the site is a river that runs from source to sea. Each section is a stretch of the river, and each project is a catch.
+The site is a night lake in cross-section. Its depth is the medallion architecture: shallow **Bronze** (raw data), mid-lake **Silver** (cleaned), deep **Gold** (insight). A kingfisher, the most precise fisher in nature, dives through the layers; scrolling the page is the dive. The rarest golden fish swims along the real roots of a Dickson polynomial from my research (±φ, ±1/φ), and catching it opens that story.
 
-| KM | Section | What's there |
-|---|---|---|
-| 0 | Source | Who I am, résumé, contact |
-| 5 | How my data flows | Real pipelines drawn as rivers: sources → ingest → clean → model → serve |
-| 20 | The Catch | Case studies (Southeast Asia Financial Flows, Dickson polynomials) |
-| 30 | Downstream | Experience, matching the résumé |
-| 50 | Cửa Hội | Where the Lam River meets the sea: contact |
+`DESIGN.md` is the full spec; `CLAUDE.md` holds the working rules.
+
+## Two repos, one pipeline
+
+The site runs on the architecture it illustrates. The GitHub Activity section is built from a real medallion pipeline in my profile repo, [herryvo06/herryvo06](https://github.com/herryvo06/herryvo06):
+
+```
+              herryvo06/herryvo06 (profile repo)                        herryvo06.github.io (this repo)
+ ┌───────────────────────────────────────────────────────────┐  ┌──────────────────────────────────────────┐
+ │ GitHub GraphQL + REST                                     │  │                                          │
+ │        │  daily 06:00 UTC (GitHub Actions)                │  │  daily 07:00 UTC (GitHub Actions)        │
+ │        ▼                                                  │  │                                          │
+ │ BRONZE  bronze/<date>/*.json   raw responses, never edited │  │  scripts/fetch_github_data.mjs           │
+ │        ▼                                                  │  │    downloads gold/github.json,           │
+ │ SILVER  silver/*.parquet       DuckDB: typed, deduped      │  │    validates it (src/data/schema.ts),    │
+ │        ▼                                                  │  │    keeps the committed copy on failure   │
+ │ GOLD    gold/github.json       DuckDB SQL: metrics  ──────┼─▶│  lint → test → build → GitHub Pages      │
+ │        └─▶ README.md (profile, same numbers)              │  │                                          │
+ └───────────────────────────────────────────────────────────┘  └──────────────────────────────────────────┘
+```
+
+The browser never calls the GitHub API. If the data is missing, invalid or older than 7 days, the Activity section shows "Data refreshing" instead of numbers.
+
+The Tackle Box lets visitors "drop a bait": a data question filed as a GitHub issue (`bait.yml` in the profile repo). Answered questions labelled `caught` flow through the same pipeline and appear on the site as Catches.
 
 ## Stack
 
-Vite · React · TypeScript · Tailwind CSS v4 · Framer Motion · React Router · Vitest + Testing Library · ESLint + Prettier · GitHub Pages via GitHub Actions. Fonts (Fraunces, Inter, JetBrains Mono) are self-hosted with `@fontsource`. All illustrations are hand-built inline SVG.
+Vite · React 19 · TypeScript (strict; TypeScript 7 type-checks the build, TypeScript 6 stays for typescript-eslint) · Tailwind CSS v4 · GSAP + `@gsap/react` · React Router (dev `/preview` and 404 only) · Vitest 5 + Testing Library · ESLint + Prettier · self-hosted Bricolage Grotesque, Inter and JetBrains Mono · Simple Icons plus hand-built glyphs · GitHub Pages via GitHub Actions. Python 3 with NumPy for `scripts/dickson_roots.py`.
 
-## Architecture
+All illustrations are hand-built inline SVG React components (no AI images). The kingfisher is rigged: eight parts with joints, six poses tweened by GSAP.
 
-```
-src/content/site.ts ──▶ components ──▶ Vite build ──▶ dist/ ──▶ GitHub Pages
- (all copy + data)        (no hard-coded text)          ▲
-        │                                               │
-        └── site.test.ts: no empty strings, no TODO      └── .github/workflows/pages.yml
-            placeholders, https:// or / URLs only            (test → build → deploy on main)
-```
+## Layout
 
 ```
 src/
-  content/site.ts        all visitor-facing copy and data (single source)
-  components/            Nav, RiverLine, Hero, FlowDiagram, CaseStudyCard, Timeline, Footer…
-  components/art/        SVG primitives (Fish, Tree, Ripple, Float, Hills, Water) + scenes/
-  pages/                 Home, NotFound
-  styles/tokens.css      design tokens ("Lam River at dusk" palette)
-public/
-  resume.pdf             the résumé (fixed name: overwrite to update)
-  404.html               deep-link redirect for GitHub Pages
-  og.png, favicon.svg, robots.txt, sitemap.xml, projects/*.webp
-design/og.svg            source of the share image (fonts embedded)
-DESIGN.md                the full spec · CLAUDE.md: rules for coding agents
+  content/site.ts            all visitor-facing copy (validated by site.test.ts)
+  data/github.json           Gold from the pipeline (sample until the first run)
+  data/dickson.json          roots of D4,1(x) = x^4 - 3x^2 + 1, computed with NumPy
+  data/schema.ts             guard for github.json
+  components/art/            Kingfisher, Fish, GoldenFish, DicksonFish, Rod, Lure, LakeScene, ...
+  components/sections/       Hero, About, Experience, TechStack, Activity, Projects, Contact
+  components/nav/            DepthNav, MobileDepthBar, PersistentUI
+  pages/                     Home, NotFound, Preview (dev only)
+scripts/
+  dickson_roots.py           writes src/data/dickson.json
+  fetch_github_data.mjs      pulls and validates gold/github.json
+design/og.svg                source of public/og.png
 ```
 
-## Run it locally
-
-Requires Node 20+.
+## Run it
 
 ```bash
-npm install
-npm run dev            # http://localhost:5173
-npm test -- --run      # unit tests, including content validation
-npm run build          # type-check + production build into dist/
-npm run preview        # serve dist/ at http://localhost:4173
+npm ci
+npm run dev            # http://localhost:5173 (art gallery at /preview, hero alone at /preview?hero)
+npm test -- --run      # Vitest, including content and résumé-fact checks
 npm run lint
+npm run build          # type-check + production build into dist/
+
+node scripts/fetch_github_data.mjs                                        # pull Gold from GitHub
+node scripts/fetch_github_data.mjs --from ../herryvo06/gold/github.json   # or from a local pipeline run
+python3 scripts/dickson_roots.py                                          # regenerate dickson.json (needs NumPy)
 ```
 
-## Update the content
+Node 22.18 or newer is needed for `fetch_github_data.mjs` (it imports `schema.ts` via Node's type stripping).
 
-Edit `src/content/site.ts`, then run the tests. See the maintenance table in `DESIGN.md` section 15. To update the résumé, overwrite `public/resume.pdf` and keep the name.
+## Accessibility and motion
 
-**Regenerate the share image** after editing `design/og.svg` (macOS, Chrome installed):
-
-```bash
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
-  --window-size=1200,630 --screenshot="$PWD/public/og.png" "file://$PWD/design/og.svg"
-```
-
-## Deploy
-
-Push to `main` (through a pull request). `.github/workflows/pages.yml` tests, builds and deploys to GitHub Pages.
-
-## Contact
-
-[LinkedIn](https://www.linkedin.com/in/herryvo/) · [GitHub](https://github.com/herryvo06) · syquocuyvo@gmail.com
+Keyboard reachable throughout with a visible focus ring, skip link, `aria-current` on the depth nav, and a "Reveal the golden fish" button so nobody has to play the catch to read the story. `prefers-reduced-motion` turns off the intro, loops and scroll scrubbing and shows static final frames. Idle animations pause when the tab is hidden or the art is off-screen.

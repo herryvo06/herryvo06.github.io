@@ -1,0 +1,30 @@
+{
+  "source": "public/resume.pdf",
+  "experience": [
+    {
+      "title": "Data Support Assistant",
+      "org": "ITS Team, Knox College",
+      "dates": "Sep 2026 – Present"
+    },
+    {
+      "title": "EdTech Analytics Assistant",
+      "org": "Brightspace LMS Team, Knox College",
+      "dates": "Aug 2026 – Present"
+    },
+    {
+      "title": "SQL & Database Architecture Extern",
+      "org": "Extern | Breaking Games",
+      "dates": "Aug 2026 – Oct 2026"
+    },
+    {
+      "title": "Undergraduate Researcher – Dickson Self-reciprocal Polynomials",
+      "org": "Knox College",
+      "dates": "Nov 2025 – Mar 2026"
+    },
+    {
+      "title": "Data Analytics Intern",
+      "org": "MathExpress Center",
+      "dates": "May 2025 – Aug 2025"
+    }
+  ]
+}

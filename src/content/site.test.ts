@@ -1,65 +1,67 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import * as site from "./site";
+import { site } from "./site";
+import resumeFacts from "./resume-facts.json";
 
-type Leaf = { path: string; value: string };
-
-function collectStrings(value: unknown, path: string, out: Leaf[]): Leaf[] {
-  if (typeof value === "string") out.push({ path, value });
-  else if (Array.isArray(value)) value.forEach((v, i) => collectStrings(v, `${path}[${i}]`, out));
-  else if (value && typeof value === "object")
-    for (const [k, v] of Object.entries(value)) collectStrings(v, `${path}.${k}`, out);
-  return out;
+/** Every string in the content tree, with its path for readable failures. */
+function strings(value: unknown, path = "site"): [string, string][] {
+  if (typeof value === "string") return [[path, value]];
+  if (Array.isArray(value)) return value.flatMap((v, i) => strings(v, `${path}[${i}]`));
+  if (value && typeof value === "object")
+    return Object.entries(value).flatMap(([k, v]) => strings(v, `${path}.${k}`));
+  return [];
 }
 
-const strings = collectStrings(site, "site", []);
-const looksLikeUrl = (s: Leaf) =>
-  /(url|src)$/i.test(s.path) || /^[a-z]+:\/\/|^www\.|^\/\S*$/i.test(s.value);
+describe("site content (DESIGN.md 9.2)", () => {
+  const all = strings(site);
 
-describe("site.ts content", () => {
   it("has no empty strings", () => {
-    const empty = strings.filter((s) => s.value.trim() === "").map((s) => s.path);
-    expect(empty).toEqual([]);
+    expect(all.filter(([, s]) => s.trim() === "").map(([p]) => p)).toEqual([]);
   });
 
-  it("has no TODO or T1–T10 placeholders", () => {
-    const bad = strings.filter((s) => /\[TODO|\[T(10|[1-9])\]|lorem ipsum/i.test(s.value));
-    expect(bad.map((s) => s.path)).toEqual([]);
+  it("has no TODO, lorem or xxx text", () => {
+    expect(all.filter(([, s]) => /todo|lorem|xxx/i.test(s)).map(([p]) => p)).toEqual([]);
   });
 
-  it("only uses https:// or root-relative URLs", () => {
-    const urls = strings.filter(looksLikeUrl);
-    expect(urls.length).toBeGreaterThan(5);
-    for (const u of urls) expect(u.value, u.path).toMatch(/^(https:\/\/|\/)/);
+  it("uses only https://, mailto: or / URLs", () => {
+    const urls = [
+      site.meta.url,
+      site.meta.ogImage,
+      ...Object.values(site.links),
+      ...site.projects.flatMap((p) => [
+        ...p.links.map((l) => l.href),
+        ...p.caseStudy.figures.map((f) => f.src),
+      ]),
+    ];
+    for (const url of urls) expect(url).toMatch(/^(https:\/\/|mailto:|\/)/);
   });
 
-  it("uses the canonical links", () => {
-    expect(site.profile.links.github).toBe("https://github.com/herryvo06");
-    expect(site.profile.links.linkedin).toBe("https://www.linkedin.com/in/herryvo/");
-    expect(site.profile.links.site).toBe("https://herryvo06.github.io");
-    expect(site.profile.email).toBe("syquocuyvo@gmail.com");
-    expect(site.profile.resumeUrl).toBe("/resume.pdf");
+  it("matches the résumé for experience titles, orgs and dates", () => {
+    expect(site.experience.map(({ title, org, dates }) => ({ title, org, dates }))).toEqual(
+      resumeFacts.experience,
+    );
   });
 
-  it("formats experience dates like the résumé", () => {
-    for (const r of site.roles) {
-      expect(r.start).toMatch(/^[A-Z][a-z]{2} \d{4}$/);
-      expect(r.end).toMatch(/^([A-Z][a-z]{2} \d{4}|Present)$/);
-      expect(r.stack.length).toBeGreaterThan(0);
-    }
+  it("has exactly the 8 stack groups from 8.4", () => {
+    expect(site.stack.map((g) => g.group)).toEqual([
+      "Data Warehouse",
+      "Data Lakehouse",
+      "Data Processing & Transformation",
+      "Data Integration & Reverse ETL",
+      "Orchestration",
+      "BI & Analytics",
+      "DevOps & Cloud",
+      "AI Tooling",
+    ]);
   });
 
-  it("puts a number in every role and finished case study", () => {
-    for (const r of site.roles) expect(r.line, r.title).toMatch(/\d/);
-    for (const c of site.caseStudies.filter((c) => c.status === "done")) {
-      expect(c.results.length, c.slug).toBeGreaterThan(0);
-      expect(c.links.length, c.slug).toBeGreaterThan(0);
-    }
-  });
-
-  it("keeps index.html meta tags in sync with seo", () => {
-    const html = readFileSync(resolve(process.cwd(), "index.html"), "utf8");
-    expect(html).toContain(`<title>${site.seo.title}</title>`);
-    expect(html).toContain(`content="${site.seo.description}"`);
+  it("has 7 nav entries in depth order", () => {
+    expect(site.nav.map((n) => n.id)).toEqual([
+      "surface",
+      "about",
+      "experience",
+      "stack",
+      "activity",
+      "projects",
+      "contact",
+    ]);
   });
 });
