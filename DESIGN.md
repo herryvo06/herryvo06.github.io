@@ -1,679 +1,748 @@
-# DESIGN.md: Herry Vo, "Sông Lam" Data River Portfolio
+# DESIGN.md · Herry Vo · "The Insight Lake"
 
-> **How to use this file:** put it at the root of the `herryvo06.github.io` repo and give it to your coding agent (Claude Code, Cursor, etc.) as the project spec.
-> Build one **phase** at a time (section 14). Each phase has a ready-to-paste prompt.
-> Anything marked `[T1]`–`[T10]` or `[TODO]` is a fact only Herry can fill in (see the TODO table below). **The agent must never invent numbers, quotes, dates or links.**
+> **What this is:** the complete, final spec for rebuilding `herryvo06/herryvo06.github.io` (the website) and building `herryvo06/herryvo06` (the profile repo that holds the data pipeline).
+> **Who reads it:** Claude Code (CLI) or any coding agent, plus Herry.
+> **How to use it:** put this file and `CLAUDE.md` at the root of the repo. Build **one phase at a time** (section 12). Each phase ends with passing checks and small commits.
+> **Golden rule:** never invent facts, numbers, quotes, dates or links. Everything visitors read comes from this file, the résumé, or real repo data. Anything marked `[TODO]` is **hidden** on the site until Herry fills it in.
 
-**Canonical links (use these exact URLs everywhere: site, README, résumé, LinkedIn):**
-
-| | URL |
-|---|---|
-| Website | https://herryvo06.github.io |
-| GitHub | https://github.com/herryvo06 |
-| LinkedIn | https://www.linkedin.com/in/herryvo/ |
-| Email | syquocuyvo@gmail.com |
-| Résumé | https://herryvo06.github.io/resume.pdf |
-
-### Open content TODOs (Herry fills these in later)
-Until a row is filled, the site **hides** the element that needs it. The agent must not guess any of these.
-
-| # | Item | Used in | Value |
-|---|---|---|---|
-| T1 | Portrait photo (same as LinkedIn): yes/no + file | Hero, OG image | |
-| T2 | Dickson project repo link (if public) | Case study 2, Flow tab | |
-| T3 | One headline finding + one figure you own from the Dickson research | Case study 2 | |
-| T4 | Ecotopia: year, your role, number of volunteers | Riverbank | |
-| T5 | Ecotopia photo you own (no identifiable children's faces unless the school gave permission) | Riverbank | |
-| T6 | One "why this choice" line per Flow-diagram node | KM 5 | |
-| T7 | Fun facts: best catch (species + where), currently reading, favourite film | Cast a line | |
-| T8 | Testimonial quotes (with permission): name, role, quote | Riverbank | |
-| T9 | Booking link (Calendly / Cal.com), optional | Hero, footer | |
-| T10 | Analytics: GoatCounter yes/no | `index.html` | |
+Version 1.0 · 2026-11-30 · Decisions D1–D16 come from Herry's design interview (log in section 14).
 
 ---
 
-## 0. Identity: the "only-me" brief
+## Table of contents
+0. The idea
+1. Goals, audience, success criteria
+2. Canonical facts, links and assets
+3. Voice and copy rules
+4. Visual design system
+5. Illustration and character spec
+6. Motion spec
+7. Information architecture and layout
+8. Section specs with acceptance criteria
+9. Content model (`site.ts`) and data contracts
+10. Site architecture (repo layout, stack, CI)
+11. Data pipeline (`herryvo06/herryvo06`)
+12. Build phases
+13. Quality bar and launch checklist
+14. Decision log
+15. Open TODOs for Herry
 
-**Who:** Uy (Herry) Vo. B.S. Mathematics & Computer Science, Knox College (Galesburg, IL), expected June 2029. GPA 4.0/4.0, Dean's List (3 terms), Knox Trustees Scholar. International student from **Nghệ An, Vietnam**.
+---
 
-**Target:** Summer 2027 **Data Engineering** internships in the US, growing into **Analytics Engineering**.
+## 0. The idea
 
-**Only-me facts (reuse them in the site hero, GitHub bio and LinkedIn headline):**
+**Theme: "The Insight Lake": fishing for insight in a data lake.**
 
-| Fact | Source |
-|---|---|
-| Grew up in Nghệ An, the province the **Lam River (Sông Lam)** runs through | personal |
-| 4.0 GPA · Math + CS · Knox Trustees Scholar | résumé |
-| Presented research on **Dickson self-reciprocal polynomials** at the 2026 Rose-Hulman Undergraduate Mathematics Conference | résumé |
-| Led an Ecotopia campaign that **planted 300 trees** for a low-income primary school in Sa Pa | personal |
-| Traced **US$16.0B** of remittances flowing into Vietnam (10.1× since 2000) with a Python ETL pipeline | project repo |
-| Loves **fishing**, math, films and comics | personal |
+Herry is the angler. Data tools are the rod. Insights are the fish. The lake is a **data lake**, and its depth is the **medallion architecture** every data engineer knows:
 
-**The concept, in one sentence:**
-Data engineering already speaks the language of rivers (*source, stream, upstream, downstream, lake, flow, lineage*). Herry grew up on the Lam River and fishes for fun. So the whole site is **a river that runs from source to sea**: every section is a stretch of the river, and every project is a catch.
+| Layer | Water | Meaning |
+|---|---|---|
+| 🥉 Bronze | shallow | raw data |
+| 🥈 Silver | mid-lake | cleaned data |
+| 🥇 Gold | the deep bottom | insight, the most valuable fish |
 
-**Why nobody can copy this:** the river is a real river from his home province, the trees are his campaign, the polynomials are his research, and the remittance flows are about his own country. The metaphor maps exactly onto data-engineering vocabulary, so the theme *explains* the work instead of decorating it.
+A line that reaches a golden fish must pass through all three layers: that is a **pipeline**. A recruiter who sees the picture understands that Herry knows data architecture.
 
-**Do not borrow from the reference sites:** no rice terraces, no cats, no "plant a seedling" visitor button, no in-browser SQL editor, no sky that follows a timezone. Learn from their thinking, not their features.
+**Four things that make it only-Herry's:**
+1. **Personal truth:** Herry genuinely loves fishing. The mascot is the **kingfisher**, the most precise fisher in nature, a metaphor for a query that hits its target.
+2. **Living data:** the GitHub Activity section is built from Herry's real GitHub data.
+3. **Visitors take part:** the **Tackle Box** lets a visitor "drop a bait" (a data question, as a GitHub issue); Herry answers with a small analysis.
+4. **Real engineering:** the site's data comes from a real medallion pipeline (GitHub API → Bronze → Silver → Gold). **The site's infrastructure is built the way the site illustrates it.**
+
+**Math signature:** the rarest golden fish swims along the roots of a Dickson self-reciprocal polynomial from Herry's own research. Its roots are ±φ and ±1/φ (the golden ratio), so **the golden fish swims through the golden ratio**. Whoever catches it opens Herry's research story.
+
+**Do not borrow from the reference sites:** no rice terraces, cats, koi, farmers, seedling buttons, in-browser SQL editors or timezone skies. Learn from their thinking, not their features.
 
 ---
 
 ## 1. Goals, audience, success criteria
 
-**Primary audience:** a US recruiter or hiring manager for DE/AE internships, opening the link from a résumé or LinkedIn. They spend 30–60 seconds.
+- **Primary audience:** US recruiters and hiring managers for **Data Engineering internships (Summer 2027)**, later Analytics Engineering. They open the link from a résumé or LinkedIn and spend 30–60 seconds.
+- **In 10 seconds they must know:** name, "Data Engineering", Math + CS at Knox, 4.0 GPA, open to Summer 2027 internships, where the résumé is.
+- **In 60 seconds they should remember:** "the kingfisher data engineer whose site runs on a real medallion pipeline, who traced $16B of remittances and does math research."
+- **Top priority from Herry:** the UI must be **genuinely beautiful and impressive**, and the first screen must hook hard (D1, D16).
 
-**Target device: desktop only.** The site is designed for screens ≥ 1024 px wide (laptop and desktop). Dedicated mobile and tablet layouts are out of scope. Below 1024 px there is no separate design, only a safety net: columns stack into one so nothing overlaps or scrolls sideways.
+**Target devices:** desktop first (≥ 1024 px, designed at 1280 and 1440, checked at 1920). Below 1024 px a real single-column layout: no horizontal scroll, depth nav becomes a slim bottom progress line, intro animation simplified, the lure follows touch only while dragging.
 
-**In 10 seconds they must know:** name, "Data Engineering", Knox Math + CS, 4.0, open to Summer 2027 internships, and how to get the résumé.
-**In 60 seconds they should remember:** "the river/fishing data engineer from Vietnam who traced $16B of remittances and did math research."
+**Non-goals:** blog/CMS, backend server, cookies or tracking pixels, light theme, multiple languages, testimonials (none collected yet).
 
 **Success criteria for launch:**
-- [ ] Every fact on the site matches the résumé and LinkedIn
-- [ ] Résumé downloads from `/resume.pdf` and contains the canonical links above
-- [ ] Lighthouse (desktop preset) ≥ 90 for Performance, Accessibility, Best Practices and SEO
-- [ ] Looks correct at 1280 px and 1920 px widths, and works with keyboard only
-- [ ] Zero broken links, zero placeholder text visible to visitors
-
-**Non-goals (for now):** a blog CMS, a backend, cookies or tracking pixels, dark/light toggle (the site is dark by design), multiple languages. Privacy-friendly analytics (GoatCounter, no cookies) is the only allowed exception, and only if T10 = yes.
+- [ ] Every fact matches the résumé and LinkedIn character for character.
+- [ ] Lighthouse (desktop) ≥ 90 for Performance, Accessibility, Best Practices, SEO; mobile Performance ≥ 75.
+- [ ] Fully usable by keyboard; `prefers-reduced-motion` honoured everywhere.
+- [ ] Zero broken links; zero placeholder or TODO text visible.
+- [ ] GitHub Activity numbers refresh automatically every day.
 
 ---
 
-## 2. Voice and copy rules
+## 2. Canonical facts, links and assets
 
-- English, first person, short sentences, light humor about fishing and data. Examples:
-  - "I follow data from the source to the sea."
-  - "Patient enough to fish, stubborn enough to debug."
-  - "Every pipeline starts upstream."
-- Every project line contains **a number** that comes from the real repo or résumé.
-- Experience titles, organisations and dates must **match the résumé and LinkedIn exactly**.
-- Vietnamese words appear only as small accents (section labels, alt text) and always sit next to the English.
-- No buzzword lists ("passionate, hardworking, detail-oriented"). Show the evidence instead.
+### 2.1 Identity
+| Field | Value |
+|---|---|
+| Display name | **Herry Vo** (D6). Full name "Uy (Herry) Vo" only in `<meta>` description and résumé. |
+| School | Knox College, Galesburg, IL · B.S. Mathematics and Computer Science · Expected June 2029 · GPA 4.0/4.0 |
+| Target | Summer 2027 Data Engineering internships → Analytics Engineering |
+
+### 2.2 Links (use these exact URLs everywhere)
+| | URL |
+|---|---|
+| Website | https://herryvo06.github.io |
+| GitHub | https://github.com/herryvo06 |
+| LinkedIn | https://www.linkedin.com/in/herryvo/ |
+| Email | mailto:syquocuyvo@gmail.com |
+| Résumé | https://herryvo06.github.io/resume.pdf (served from `public/resume.pdf`) |
+| Dickson slides | https://herryvo06.github.io/dickson.pdf (served from `public/dickson.pdf`) |
+| SEA project repo | https://github.com/herryvo06/Southeast-Asia-Financial-Flows-Analytics |
+| Tackle Box issues | https://github.com/herryvo06/herryvo06/issues (new issue via template `bait.yml`) |
+| Site source | https://github.com/herryvo06/herryvo06.github.io |
+
+### 2.3 Assets Herry provides
+| Asset | Source | Ship as |
+|---|---|---|
+| Portrait | `portrait.png` (1254×1254, already circular-friendly) | `public/img/portrait-400.webp` + `portrait-800.webp` (srcset), ≤ 60 KB each |
+| Dickson slides | `dickson-slides.pdf` (35 pages, "Dickson Self-reciprocal Polynomials", WIMIN 2026) | `public/dickson.pdf` |
+| SEA figures | `reports/figures/01…06*.png` in the SEA repo | `public/projects/sea/*.webp`, ≤ 120 KB each |
+| Résumé | existing `public/resume.pdf` (Herry will replace with the corrected version) | `public/resume.pdf` |
+
+### 2.4 Not used on the site (D6)
+Hometown (Nghệ An), the Sa Pa tree campaign, the old "Sông Lam" theme, testimonials.
 
 ---
 
-## 3. Visual design system
+## 3. Voice and copy rules
 
-### 3.1 Palette ("Lam River at dusk")
+- **English only.** American spelling.
+- Short, concrete, first person ("I build…"). One idea per sentence.
+- Every claim with a number must come from the résumé or a repo.
+- Fishing words season the copy; they never hide meaning. A recruiter must understand every label without knowing the metaphor (e.g. section heading `Experience`, with the depth tag `5m · Bronze` as decoration).
+- No em-dash chains, no buzzword lists ("passionate", "guru", "ninja").
+- Numbers: `$16.0B`, `10.1×`, `275 records`, `30+ tickets/week`.
+
+---
+
+## 4. Visual design system
+
+### 4.1 Palette ("Night lake · kingfisher")
+All colours as CSS custom properties in `src/styles/tokens.css`, exposed to Tailwind v4 via `@theme`.
+
 | Token | Hex | Use |
 |---|---|---|
-| `--deep` | `#0B2A3C` | page background (deep river water) |
-| `--current` | `#14506B` | cards, panels |
-| `--shallow` | `#2E8C9A` | links, interactive elements, borders |
-| `--foam` | `#E8F1F2` | primary text |
-| `--silt` | `#9FB4BC` | secondary text |
-| `--dusk` | `#F2A65A` | accent: CTAs, highlights, the fishing float |
-| `--leaf` | `#6BBF7A` | tree accent (Riverbank section) and success states |
-
-Every text/background pair must meet WCAG AA (4.5:1 for body text). `--silt` is only for text ≥ 14 px on `--deep`.
-
-### 3.2 Typography
-| Role | Font | Sizes |
-|---|---|---|
-| Display (name, section titles) | **Fraunces** (warm serif, like a fishing logbook) | 72 px name; 40 px section titles |
-| Body | **Inter** | 18 px, line-height 1.6 |
-| Data, numbers, labels, code | **JetBrains Mono** | 14 px |
-
-Load via `@fontsource` packages (self-hosted, no Google Fonts request), with `font-display: swap`.
-
-### 3.3 Spacing, layout, breakpoints
-- 8 px spacing scale (`4, 8, 16, 24, 32, 48, 64, 96`).
-- Content max-width 1100 px; text blocks max 68 characters wide.
-- Design target: **1280 px** wide; must also look right at 1024 px and 1920 px. Desktop-first.
-- Safety net below 1024 px: grids become one column, the RiverLine is hidden. No other small-screen work.
-- Border radius 12 px on cards, 999 px on chips and buttons.
-
-### 3.4 Motifs
-- **RiverLine:** a thin animated river on the left edge connects every section like a pipeline DAG. Each section is a "station" node; the active station glows `--dusk`.
-- Section labels look like river kilometre markers in mono: `KM 0 · SOURCE`, `KM 20 · THE CATCH`.
-- Ripples on hover. A small **fishing float** icon marks interactive elements and is the favicon.
-- **Math easter egg (Phase 4):** the hero wave pattern is drawn from the real roots of a Dickson polynomial, computed in Python and exported as SVG path data. Tooltip: "These ripples are the roots of a Dickson polynomial. Ask me about it."
-
-### 3.5 Motion rules
-- Durations 150–400 ms, ease-out. Scroll-in reveals only once per element.
-- `prefers-reduced-motion: reduce` → the river stops flowing, fish stand still, counters show final values.
-- No animation may block reading or delay content.
-
-### 3.6 Illustration style: "modern flat river"
-All illustrations are **hand-built inline SVG React components** (no stock art, no clip art, no emoji inside illustrations, no AI-generated raster images). Style:
-
-| Rule | Spec |
-|---|---|
-| Look | Modern **flat geometric vector**: clean shapes, rounded corners, generous negative space. Think product-illustration style, not cartoon, not hand-drawn. |
-| Depth | Built from **3–4 layered bands** (sky → far hills → water surface → deep water), each slightly lighter towards the surface. Gentle parallax on scroll (max 20 px shift; off under reduced motion). |
-| Color | Only palette tokens. Soft **linear gradients** inside one hue family (e.g. `--current` → `--deep`). `--dusk` is reserved for the single focal point in each scene (float, sun, CTA). |
-| Light | One consistent light source: low dusk sun from the **upper right**. Highlights on the right edge of shapes, a thin `--dusk` reflection line on the water. |
-| Lines | Mostly fills, no heavy outlines. Strokes only for details (fishing line, ripples, tree trunks): 1.5 px, round caps, `--foam` at 40–70% opacity. |
-| Shapes | Fish = ellipse body + triangle tail + small circle eye, 3 sizes; golden fish has a soft glow. Trees = circle or rounded-triangle crown on a thin trunk, 3 variants rotated for variety. Hills = smooth Bézier curves. Ripples = concentric open arcs. Float = two-tone capsule (`--dusk` top, `--foam` bottom). |
-| Detail level | Minimal: an illustration must still read at 120 px wide. Max ~60 path elements per scene. |
-| Texture | Optional very subtle grain overlay (≤ 4% opacity) on large water areas. Nothing else. |
-| Reuse | Shared primitives in `src/components/art/` (`Fish`, `Tree`, `Ripple`, `Float`, `Hills`, `Water`), composed into scenes. |
-| Accessibility | Decorative art is `aria-hidden="true"`; any art that carries meaning (e.g. the tree counter) gets a text equivalent. |
-
-Scenes to build: **Hero spring** (a small source between two hills, the river starts as a thin line and flows down-left into the RiverLine), **Cast a line river** (side view: surface band, 3 depth bands with fish, a rod tip entering from the top right), **Riverbank** (a long riverbank strip where 300 tiny trees appear in rows), **Cửa Hội** (the river widening into a horizon line at the sea, dusk sun on the right), **404** (an empty hook and a ripple).
-
----
-
-## 4. Information architecture
-
-One page, top to bottom = upstream to downstream. A sticky top nav (logo "HV 🎣" + links + "Résumé" button).
-
-| KM | Section (anchor) | Mentorship-guide role | Content | Phase |
-|---|---|---|---|---|
-| 0 | **Source** · Đầu nguồn (`#source`) | Hero | Name, role, rotating facts, CTAs | 1 |
-| 5 | **How my data flows** (`#flows`) | Show how you work | Pipeline diagram of real work | 1 |
-| 12 | **Cast a line** · Thả câu (`#cast`) | Something interactive | Fishing mini-game, every catch is a real fact | 2 |
-| 20 | **The Catch** · Mẻ cá (`#catch`) | Projects as case studies | 2–3 case studies | 1 |
-| 30 | **Downstream** (`#experience`) | Experience timeline | Roles, matching the résumé | 1 |
-| 38 | **Riverbank** · Bờ sông (`#riverbank`) | Impact + testimonials | 300 trees + quotes | 2 |
-| 45 | **Field notes** · Nhật ký (`#notes`) | Writing | Short posts | 4 |
-| 50 | **Cửa Hội** (`#contact`) | Contact + footer | Email, résumé, links | 1 |
-
-*(Cửa Hội is where the Lam River meets the sea in Nghệ An, so the footer is literally where the river ends.)*
-
-Project detail pages live at `/projects/<slug>` (Phase 2). Until then, case studies expand inline.
-
-### 4.1 Wireframes
-Layout grid: 12 columns, 24 px gutters, content max-width 1100 px, centred. Alternate section backgrounds between `--deep` and a 4% lighter tint so sections are easy to tell apart. Vertical rhythm: 96 px between sections.
-
-**Nav (all pages)**
-```
-┌──────────────────────────────────────────────────────────┐
-│ HV 🎣     Flows  Catch  Experience  Contact      [Résumé]│
-└──────────────────────────────────────────────────────────┘
- sticky; transparent at top, --deep with blur after 40 px scroll;
- the active section's link is underlined in --dusk
-```
-
-**KM 0 · Source (Hero)**: text left (cols 1–7), illustration right (cols 8–12)
-```
-Min-height: 100vh − nav
-┌─┬────────────────────────────────────────┬──────────────────────────┐
-│R│ KM 0 · SOURCE · Đầu nguồn               │                          │
-│i│                                         │     [Hero spring art]    │
-│v│ Uy (Herry) Vo                (72px)     │   hills, source, river   │
-│e│ Data Engineering · Math + CS @ Knox     │   flowing down-left      │
-│r│ ▍Grew up on the Lam River…  (typed)     │   into the RiverLine ↙   │
-│L│                                         │                          │
-│i│ One-line pitch (max 2 lines, --silt)    │                          │
-│n│ [🎣 Seeking Summer 2027 DE internships] │                          │
-│e│ [Download résumé]  [Email me]           │                          │
-│ │ (GitHub) (LinkedIn)                     │                          │
-└─┴────────────────────────────────────────┴──────────────────────────┘
-         ↓ "Follow the river" scroll cue (bobbing float)
-
-```
-
-**About strip** (directly under the hero, same section): a 2–3 sentence paragraph (section 5) at max 68 characters wide, with 3 stat chips beside it: `4.0 GPA` · `$16B traced` · `300 trees planted`.
-
-**KM 5 · How my data flows**
-```
-┌──────────────────────────────────────────────────────────────────┐
-│ KM 5 · HOW MY DATA FLOWS                                          │
-│ [SEA Flows] [Breaking Games] [Knox ITS] [Dickson]   ← tabs        │
-│                                                                   │
-│  (Sources) ══〰══ (Ingest) ══〰══ (Clean) ══〰══ (Model) ══〰══ (Serve) │
-│   WDI CSV         Python          pandas         275 rows     charts│
-│   KNOMAD XLSX                                                     │
-│                                                                   │
-│ ┌ note card: "Why pandas here? …" (appears on node hover/focus) ┐ │
-└──────────────────────────────────────────────────────────────────┘
-```
-
-**KM 12 · Cast a line** (Phase 2)
-```
-┌──────────────────────────────────────────────────────────────────┐
-│ KM 12 · CAST A LINE · Thả câu                  📓 Caught 3/12    │
-│ ~~~~~~~~~~~~~~~~~~~~~~~~~~~ surface ~~~~~~~~~~~~~~~~~~~~ rod ╲     │
-│        ◁○  small fish                               │      │
-│                 ◁◯   medium fish                     │ line  │
-│   ◁⬭  big fish                    ◁⬭                ●float │
-│              ✦◁◯ golden                                     │
-│                    [ 🎣 Cast ]   Show all catches →          │
-│ ┌ catch card slides up from bottom: title · line · metric · link ┐│
-└──────────────────────────────────────────────────────────────────┘
-Height: 420 px. Cast button is ≥ 48px tall, centered.
-```
-
-**KM 20 · The Catch**
-```
-Collapsed card (2 per row for done cards; in-progress card full width, dashed border)
-┌───────────────────────────────┐
-│ [chart image 16:9, rounded]   │
-│ CASE STUDY · DATA PIPELINE    │  ← mono label
-│ Southeast Asia Financial Flows│
-│ "How much money flows home…?" │
-│ [$16.0B] [10.1×] [#3 ASEAN]   │  ← metric chips (--dusk numbers)
-│ Python · pandas · Seaborn     │
-│ [Read the case study ↓] [Repo]│
-└───────────────────────────────┘
-
-Expanded (spans the full row; sticky mini-nav on the left)
-┌────────────┬─────────────────────────────────────────────┐
-│ Question   │ The question  ………                           │
-│ Data       │ The data      ………                           │
-│ Approach   │ The approach  [diagram] ………                 │
-│ Result     │ The result    [chart] + 3 big numbers        │
-│ Next time  │ What I'd change ………                         │
-└────────────┴─────────────────────────────────────────────┘
-```
-
-**KM 30 · Downstream**
-```
-Dates left, river rail, cards right
-  Sep 2026 – Present   ●──┐ ┌─────────────────────────────────────┐
-                          │ │ Data Support Assistant               │
-                          │ │ ITS Team, Knox College · Galesburg   │
-                          │ │ one line with a number               │
-                          │ │ [Excel VBA] [Jira] [Reftab]          │
-                          │ └─────────────────────────────────────┘
-  Aug 2026 – Present   ●──┤ …
-```
-
-**KM 38 · Riverbank** (Phase 2)
-```
-┌──────────────────────────────────────────────────────────────────┐
-│ KM 38 · RIVERBANK · Bờ sông                                       │
-│ ┌────────────────┐  ┌───────────────────────────────────────────┐ │
-│ │  300           │  │ 🌳🌳🌳🌳🌳🌳 [Riverbank art: rows of trees    │ │
-│ │  trees planted │  │ 🌳🌳🌳🌳     appear as you scroll]            │ │
-│ │  for a school  │  └───────────────────────────────────────────┘ │
-│ │  in Sa Pa      │                                                │
-│ └────────────────┘  (testimonial bottles row: hidden until T8)    │
-└──────────────────────────────────────────────────────────────────┘
-(Tree glyphs above are placeholders for the SVG tree primitive.)
-```
-
-**KM 50 · Cửa Hội (footer)**
-```
-┌──────────────────────────────────────────────────────────────────┐
-│ [Cửa Hội art: the river widens into the sea, dusk sun on the right]│
-│            You've reached the sea. Let's talk.        (40px)      │
-│              [Download résumé]   [Email me]                       │
-│                    (GitHub)  (LinkedIn)                           │
-│ ──────────────────────────────────────────────────────────────── │
-│ Source on GitHub · Last updated <date> · Built by Herry Vo        │
-└──────────────────────────────────────────────────────────────────┘
-```
-
----
-
-## 5. Section specs + acceptance criteria
-
-### KM 0 · Source (Hero)
-- `Uy (Herry) Vo`, subtitle **"Data Engineering · Math + CS @ Knox College"**.
-- Typed line rotating every 2.5 s through:
-  1. "Grew up on the Lam River, Nghệ An, Vietnam"
-  2. "4.0 GPA · Math + Computer Science"
-  3. "Traced $16B of remittances flowing home"
-  4. "Presented at the Rose-Hulman Math Conference 2026"
-  5. "Planted 300 trees for a school in Sa Pa"
-- **One-line pitch (draft, Herry may edit):** "I turn messy public data into clean, tested pipelines, and I use math to check that the answers hold up."
-- **About strip (draft, Herry may edit):** "I grew up in Nghệ An, Vietnam, on the banks of the Lam River, and now study Mathematics and Computer Science at Knox College. I started with spreadsheets for 300+ students at a tutoring center, moved on to Python pipelines for research and World Bank data, and I'm now learning dbt, Airflow and the cloud. When I'm not debugging, I'm usually fishing."
-- Status chip: "🎣 Seeking Summer 2027 Data Engineering internships".
-- CTAs: **Download résumé** (`/resume.pdf`, primary, `--dusk`) and **Email me** (secondary). Icon links: GitHub, LinkedIn (canonical URLs).
-- Background: the river starts as a thin spring and widens as you scroll.
-
-**Accept when:** name, role, status, both CTAs and icons are visible without scrolling at 1280×720 and 1024×640; the typed line has a static fallback for screen readers (`aria-live="off"`, the full list in visually hidden text).
-
-### KM 5 · How my data flows
-A diagram drawn as a river with tributaries: **Sources → Ingest → Clean → Model → Serve**. Tabs switch between real work:
-
-| Tab | Sources | Ingest/Clean | Model | Serve |
-|---|---|---|---|---|
-| SEA Financial Flows | World Bank WDI CSV, KNOMAD XLSX | Python, pandas (country IDs standardised, zeros → missing) | 275 country-year panel | Matplotlib/Seaborn figures, CSV/JSON tables |
-| Breaking Games extern | 6 e-commerce datasets | MySQL relational schema | SQL conversion / cart-abandonment / campaign metrics | HTML stakeholder dashboard |
-| Knox ITS | Jira Service Desk tickets | Excel VBA macros (100+ records/month) | Standardised incident categories | PivotTable reports (saves 3 h per cycle) |
-| Dickson research | Polynomial parameters | Python, NumPy, SymPy | Factorisation and root analysis | Matplotlib plots → LaTeX proofs |
-
-Clicking or focusing a node shows a one-line "why this choice" note `[T6]` (hide the note card until filled).
-
-**Accept when:** tabs are keyboard-navigable (arrow keys, `role="tablist"`); all text comes from `site.ts`.
-
-### KM 12 · Cast a line (signature interactive, Phase 2)
-- A side-view river with fish at different depths. **Each fish = one real item:**
-  - big fish = projects (size scales with commit count from `river.json` in Phase 3; fixed sizes before that)
-  - medium fish = experiences
-  - small fish = fun facts: best catch, currently reading, favourite film `[T7]` (skip any fish whose fact is not filled)
-  - one golden fish = the Dickson polynomial easter egg
-- Press **Cast** (button, or Space when focused). The line drops, the float bobs for 1–2 s, then hooks a random fish not yet caught. A catch card slides up: title, one line, a number, a link.
-- A logbook shows "Caught 3/12". Catching everything reveals: "You caught everything. Let's talk." with the email button.
-- Fallback button "Show all catches" opens the full list.
-
-**Accept when:** works with mouse and keyboard; never repeats a fish until all are caught; catch logic is a pure function with unit tests; reduced-motion skips the animation and shows the card immediately.
-
-### KM 20 · The Catch (case studies)
-Card → expands inline (Phase 1) or links to `/projects/<slug>` (Phase 2). Template:
-**The question → The data → The approach (diagram) → The result (number + chart) → What I'd change → Links**
-
-1. **Southeast Asia Financial Flows** · `southeast-asia-financial-flows`
-   - Question: "How much money flows home to Vietnam, and how does it compare with foreign investment?"
-   - Data: 3 World Bank / KNOMAD datasets → 275 country-year records, 11 ASEAN economies, 2000–2024.
-   - Approach: Python ETL (`run_pipeline.py` → `src/data.py`, `analysis.py`, `viz.py`).
-   - Results: US$1.6B → US$16.0B (10.1×, 10.1% CAGR). 79% of FDI in 2024. #3 in ASEAN with an 18% share. Remittances/GDP peaked near 8% in 2007 and settled around 3.3%.
-   - Judgement worth showing: KNOMAD zeros treated as missing; series breaks flagged for Cambodia and Indonesia.
-   - What I'd change: SQL/dbt models with tests, a scheduled yearly refresh, a small dashboard.
-   - Image: `reports/figures/01_vietnam_remittance_trend.png` from the repo (copy into `public/projects/`, compress to WebP).
-   - Link: https://github.com/herryvo06/Southeast-Asia-Financial-Flows-Analytics
-2. **Dickson Self-Reciprocal Polynomials** · `dickson-polynomials`
-   - Question: "Can computation help test conjectures about Dickson self-reciprocal polynomials?"
-   - Approach: a Python pipeline (NumPy, SymPy) that generates polynomials, automates factorisation and root analysis.
-   - Result: root-distribution and symmetry plots turned into LaTeX proofs; presented at Rose-Hulman 2026.
-   - Links: LinkedIn post https://www.linkedin.com/feed/update/urn:li:activity:7444042540237873152/ · repo `[T2]`
-   - Figure and headline finding: `[T3]` (until filled, show the card with text only)
-3. **Next project** (placeholder): "Currently being built: Bite Forecast, a fishing-conditions ELT pipeline." Shown with a "🚧 in progress" chip. Replace with the real case study when ready (section 13).
-
-**Accept when:** every number matches the source repo or résumé; each case study links to a repo with a proper README; images have alt text and explicit width/height.
-
-### KM 30 · Downstream (experience)
-A vertical timeline along the river, newest first, copied **exactly** from the résumé:
-
-| Role | Organisation | Location | Dates | Line (number) |
-|---|---|---|---|---|
-| Data Support Assistant | ITS Team, Knox College | Galesburg, IL | Sep 2026 – Present | VBA macros classify 100+ Jira records/month, saving 3 h per reporting cycle |
-| EdTech Analytics Assistant | Brightspace LMS Team, Knox College | Galesburg, IL | Aug 2026 – Present | Analysed 600+ survey responses with pandas and Seaborn |
-| SQL & Database Architecture Extern | Extern · Breaking Games | Remote | Aug 2026 – Oct 2026 | Designed a MySQL schema for 6 e-commerce datasets |
-| Undergraduate Researcher | Knox College (Advisor: Prof. Neranga Fernando) | Galesburg, IL | Nov 2025 – Mar 2026 | Python pipeline to test conjectures; presented at Rose-Hulman 2026 |
-| Data Analytics Intern | MathExpress Center | Hanoi, Vietnam | May 2025 – Aug 2025 | Power BI dashboards for 300+ students |
-
-Each role also shows stack chips.
-**Accept when:** text matches the résumé character for character for titles, organisations and dates.
-
-### KM 38 · Riverbank (impact + testimonials, Phase 2)
-- **Ecotopia:** 300 small trees grow along the riverbank as the section scrolls in (counter 0 → 300). Copy: "Before I built pipelines, I planted trees: 300 of them, for a primary school in Sa Pa." `[T4, T5]` (show text without the photo until T5 is filled)
-- **Testimonials** as "messages in bottles" that open on click. Only real quotes, used with permission. Candidates: Prof. Neranga Fernando, ITS supervisor, Brightspace supervisor `[T8]`. **Hide the testimonials block until there is at least one real quote.**
-
-### KM 45 · Field notes (Phase 4)
-Short posts from real experience. Ideas: "KNOMAD stores missing data as 0, and what that taught me about trusting sources" · "What fishing taught me about debugging pipelines". Each shows date, tag and read time. Hide the section until the first post exists.
-
-### KM 50 · Cửa Hội (footer)
-- Heading: "You've reached the sea. Let's talk."
-- Repeat **Download résumé**, **Email**, GitHub, LinkedIn (canonical URLs).
-- Small print: "Source on GitHub" (link to the repo) · "Last updated: <build date>" · template credit if any.
-
----
-
-## 6. Content model (`src/content/site.ts`)
-
-All copy and data live in one typed file. Components never hard-code text. Starter shape:
-
-```ts
-export const profile = {
-  name: "Uy (Herry) Vo",
-  role: "Data Engineering · Math + CS @ Knox College",
-  status: "Seeking Summer 2027 Data Engineering internships",
-  email: "syquocuyvo@gmail.com",
-  resumeUrl: "/resume.pdf",
-  links: {
-    github: "https://github.com/herryvo06",
-    linkedin: "https://www.linkedin.com/in/herryvo/",
-    site: "https://herryvo06.github.io",
-  },
-  typedFacts: [ /* the 5 lines from section 5 */ ],
-};
-
-export type CaseStudy = {
-  slug: string; title: string; question: string; data: string;
-  approach: string[]; results: { label: string; value: string }[];
-  judgement?: string; nextTime: string; stack: string[];
-  image?: { src: string; alt: string }; links: { label: string; url: string }[];
-  status: "done" | "in-progress";
-};
-
-export type Role = { title: string; org: string; location: string;
-  start: string; end: string; line: string; stack: string[] };
-
-export type Catch = { id: string; size: "big" | "medium" | "small" | "golden";
-  title: string; body: string; metric?: string; url?: string };
-
-export type FlowTab = { id: string; label: string;
-  nodes: { stage: "source"|"ingest"|"clean"|"model"|"serve"; label: string; why?: string }[] };
-```
-Add a Vitest test that validates `site.ts`: no empty strings, every URL starts with `https://` or `/`, no `[TODO` or `[T1]`–`[T10]` placeholders in fields that are rendered (TODO items must be hidden or filtered out).
-
----
-
-## 7. Component inventory
-
-| Component | Responsibility | Notes |
-|---|---|---|
-| `Nav` | sticky nav, active-section highlight, Résumé button | `aria-current` on the active link |
-| `RiverLine` | animated river + station nodes, scroll progress | `IntersectionObserver`; decorative → `aria-hidden` |
-| `SectionHeader` | KM marker + title + optional Vietnamese accent | |
-| `Hero` | KM 0 | typed line component with reduced-motion fallback |
-| `FlowDiagram` | KM 5 tabs + SVG diagram | horizontal river of 5 stations |
-| `CastALine` | KM 12 game | logic in `lib/catch.ts` (pure, tested) |
-| `CaseStudyCard` / `CaseStudyPage` | KM 20 | shared data, two layouts |
-| `Timeline` | KM 30 | semantic `<ol>` |
-| `Riverbank` | KM 38 trees + bottles | hidden parts when data missing |
-| `Footer` | KM 50 | |
-
----
-
-## 8. Tech stack and repo structure
-
-**Two repos**, like a real data platform: a pipeline repo and a serving repo.
-
-### Repo A: `herryvo06/herryvo06.github.io` (website, exists already)
-- **Vite + React + TypeScript**, Tailwind CSS, Framer Motion, React Router with `BrowserRouter` (clean URLs like `/projects/dickson-polynomials`). **Decision:** deep links on GitHub Pages use the `404.html` redirect technique (a `public/404.html` that stores the path and redirects to `/`, restored by a small script in `index.html`). Do not use `HashRouter`.
-- A themed **404 page** inside the app for unknown routes: the 404 art scene + "This one got away 🎣" + a button back to the source.
-- Vitest + Testing Library. ESLint + Prettier.
-
-```
-.github/workflows/pages.yml
-public/
-  resume.pdf            # ← the résumé lives HERE, with this exact lowercase name
-  og.png                # 1200×630 share image
-  favicon.svg           # fishing float
-  projects/*.webp
-scripts/sync_hub.py     # Phase 3: copies river.json from the hub repo
-src/
-  content/site.ts
-  data/hub/river.json   # Phase 3
-  components/…          # see section 7
-  lib/catch.ts
-  styles/tokens.css
-  App.tsx, main.tsx
-index.html              # Vite entry (replaces the current placeholder)
-DESIGN.md               # this file
-README.md               # what the site is, stack, how to run, architecture diagram
-```
-
-### Repo B: `herryvo06/herryvo06` (profile README + data hub, Phase 3)
-```
-.github/workflows/refresh.yml   # daily cron: run pipeline, commit outputs on change
-hub/extract.py    # GitHub REST API → data/raw/github_YYYY-MM-DD.json
-hub/transform.py  # raw → clean tables (DuckDB SQL)
-hub/contracts.py  # pydantic schema checks: fail the run on bad data
-hub/render.py     # river.svg + README sections
-tests/            # pytest
-data/river.json   # served to the website
-assets/river.svg
-README.md
-```
-
----
-
-## 9. Deployment (GitHub Pages via GitHub Actions)
-
-The Pages source is already set to **GitHub Actions**. Workflow `.github/workflows/pages.yml`:
-
-```yaml
-name: Deploy to GitHub Pages
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: true
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
-      - run: npm ci
-      - run: npm test -- --run
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: dist }
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
-```
-- `vite.config.ts`: `base: "/"` (this is a user site at the domain root).
-- **Quality gates (Phase 2, separate workflow `quality.yml` on pull requests):**
-  - link check of the built site with `lycheeverse/lychee-action` (fail on broken links; LinkedIn may block bots, so exclude `linkedin.com` and check it by hand)
-  - Lighthouse CI (`treosh/lighthouse-ci-action`) on the desktop preset, failing below 90 in any category
-- Work on a branch, open a pull request, merge to `main`. The quality checks run on the PR; the deploy runs on `main`.
-- Phase 3 adds a step before `npm ci`: fetch `river.json` from the hub repo, plus a `repository_dispatch` trigger so the site rebuilds when the hub refreshes.
-
----
-
-## 10. The hub pipeline (Phase 3: the portfolio is itself a DE project)
-
-```
-GitHub API ──extract──▶ raw JSON ──DuckDB SQL──▶ clean tables ──▶ river.json ──▶ website
-                                    │                          └──▶ river.svg ──▶ profile README
-                                    └── pydantic contracts + pytest (fail fast on bad data)
-```
-- **Extract:** public repos, commits in the last 52 weeks, languages, stars. Auth with the Actions `GITHUB_TOKEN`, never a committed key.
-- **Transform (SQL):** weekly commit counts, top languages, per-repo activity, last-updated date.
-- **Serve:** `river.json` = `{ generated_at, weeks: [{week, commits}], repos: [{name, commits, stars, lang, url}], languages: [{name, pct}] }`.
-- **Render `river.svg`:** a river flowing left to right across 52 weeks. Its **width** each week = commits that week; each pinned repo is a fish at its last-active week. The README and website show the same river: one identity, one dataset.
-- **Idempotent:** re-running on the same day produces the same output; commit only when the data changed.
-- **Failure handling:** if extraction or a contract check fails, the run fails loudly (red Action, no commit) and the last good `river.json` stays in place. The website build never depends on the hub being up: `sync_hub.py` falls back to the committed copy in `src/data/hub/`, and the UI falls back to fixed fish sizes if the file is missing or older than 30 days.
-- The hub README documents this with the diagram. Interview talking point: *"My portfolio runs on a scheduled ELT pipeline with data contracts."*
-
----
-
-## 11. GitHub profile README (same identity)
-
-1. `river.svg` banner (static placeholder in Phase 1, generated in Phase 3) + header "Following data from source to sea 🎣".
-2. **About:** Math + CS @ Knox College (4.0) · seeking Summer 2027 DE/AE internships · from Nghệ An, Vietnam; fishes; planted 300 trees.
-3. **Now building:** the current DE project, with a link.
-4. **Tech stack** badges: *Languages* (Python, SQL) · *Data* (pandas, NumPy, MySQL, Power BI, Excel) · *Learning now* (dbt, Airflow, cloud).
-5. **Experience** mini-table matching the résumé.
-6. Links: portfolio · LinkedIn · email · résumé (canonical URLs).
-
-### 11.1 LinkedIn alignment (same story, same facts)
-- **Headline (draft):** "Math + CS @ Knox College (4.0) | Aspiring Data Engineer | Python · SQL · learning dbt & Airflow | From Nghệ An, Vietnam 🎣"
-- **About:** reuse the site's About strip, then add one line per case study and the portfolio link.
-- **Featured:** portfolio site · SEA Financial Flows repo · Dickson conference post.
-- **Contact info:** website = https://herryvo06.github.io, custom URL = `linkedin.com/in/herryvo`.
-- Experience titles and dates identical to the résumé and section 5.
-
-**Profile sidebar:** same photo as LinkedIn. Name "Uy (Herry) Vo". Bio: "Math + CS @ Knox College · Data Engineering · From Nghệ An 🇻🇳". Website field: https://herryvo06.github.io. Pin: SEA Financial Flows first, then the Dickson repo, then the hub. Each pinned repo has a description (what + stack) and topics.
-
----
-
-## 12. Quality: accessibility, performance, SEO
-
-**Accessibility**
-- Semantic landmarks (`header`, `nav`, `main`, `section` with `aria-labelledby`, `footer`); one `h1`.
-- Visible focus ring (`--dusk`, 2 px); skip-to-content link.
-- All decorative SVG `aria-hidden`; meaningful images have alt text.
-- The game and the diagram work fully with the keyboard.
-
-**Performance budget**
-- JS ≤ 150 KB gzipped on first load; lazy-load `CastALine` and project pages.
-- Images WebP, explicit dimensions, `loading="lazy"` below the fold.
-- LCP < 2.5 s, CLS < 0.1 (desktop preset).
-
-**SEO and sharing**
-- `<title>Herry Vo · Data Engineering</title>`
-- Meta description: "Uy (Herry) Vo, Math + CS student at Knox College building data pipelines. Seeking Summer 2027 Data Engineering internships."
-- Open Graph + Twitter card tags with `og.png` (river + name + role), `og:url` = https://herryvo06.github.io
-- `robots.txt`, `sitemap.xml`, canonical link tag.
-- **OG image spec:** 1200×630, `--deep` background, the Cửa Hội art in the bottom third, "Uy (Herry) Vo" in Fraunces 72 px, "Data Engineering · Math + CS @ Knox College" in Inter 32 px. Build it as an SVG in the repo, export it to PNG.
-
-**Browser support**
-- Latest 2 versions of Chrome, Edge, Firefox and **Safari (macOS)**. Safari differs most in SVG animation and `backdrop-filter`, so test there too.
-- Widths 1024 px → 1920 px. No horizontal scrolling at any width (the one-column safety net handles anything narrower).
-
----
-
-## 13. Roadmap: the projects that make the site credible
-
-1. **"Bite Forecast": a fishing-conditions ELT pipeline (flagship DE project).**
-   Question: *"When are fish most likely to bite on rivers near Galesburg?"*
-   - Sources: USGS Water Services API (river flow, water temperature) + a weather API (pressure, wind) + **Herry's own fishing log**, which is data nobody else has.
-   - Stack: Python ingestion → DuckDB or BigQuery → **dbt** staging/marts with tests → **Airflow** (or Dagster) daily schedule → a small dashboard. CI: sqlfluff + `dbt build` on each PR. Docker Compose so anyone can run it.
-   - Math angle: a simple statistical model of conditions vs. catches, with honest caveats about sample size.
-2. **Upgrade SEA Financial Flows to analytics engineering:** dbt models (staging → intermediate → marts), tests, docs, a scheduled yearly refresh.
-3. **A tiny tool other people can use**, e.g. a Python package that cleans KNOMAD/World Bank files (country codes, zeros-as-missing), published to PyPI.
-
----
-
-## 14. Build phases + prompts to paste
-
-### Phase 0: housekeeping (Herry, manual)
-- [x] Repo `herryvo06.github.io` created; Pages source = GitHub Actions
-- [ ] **Update the résumé PDF itself** so its header shows `linkedin.com/in/herryvo` and `github.com/herryvo06` (the current PDF still shows the old links). Re-export it.
-- [ ] Put the new PDF at **`public/resume.pdf`** (lowercase, fixed name) once the Vite project exists. Delete `Herry_Resume.pdf` from the repo root. Keep the name fixed so links never break: to update later, just overwrite the file.
-- [ ] Update the LinkedIn contact info and the GitHub bio/website field to the canonical links.
-
-### Commit rules (all phases)
-- Commit after **every small, meaningful change**: one config, one art primitive, one component, one section, one test file, one workflow, one bug fix.
-- Commit only after `npm run build` and the tests pass. Never commit broken code.
-- Stage only the files of that change. Use Conventional Commit messages in English, imperative mood, ≤ 70 characters, e.g. `feat(hero): add typed facts`, `chore: configure Tailwind tokens`, `fix(nav): highlight active section`, `ci: add Pages deploy workflow`.
-- Never push and never rewrite history (amend, rebase, force) unless Herry asks.
-- These rules, plus the hard rules in the Phase 1 prompt, are saved in `CLAUDE.md` so every session follows them.
-
-### Phase 1: MVP, desktop website
-**Prompt 1: website MVP**
-```
-Build Phase 1 of my portfolio in this repo, following DESIGN.md (the single source of truth). Read it fully first.
-
-Scope: desktop website only (≥1024px); see section 1 for the small-screen safety net. Build Nav, RiverLine, art primitives, Hero + About, How my data flows, The Catch, Downstream, Cửa Hội footer and the 404 page. Skip Cast a line, Riverbank, Field notes and the hub pipeline.
+| `--sky-top` | `#070D1C` | top of the night sky |
+| `--sky-bottom` | `#0F2238` | sky at the horizon |
+| `--surface` | `#16455A` | water surface band, ripples |
+| `--water-bronze` | `#0E5566` | Bronze layer (teal) |
+| `--water-silver` | `#0A2D4A` | Silver layer (navy) |
+| `--water-gold` | `#040A16` | Gold layer (near-black) |
+| `--kf-blue` | `#18B4F0` | **accent 1**: kingfisher back. Links, focus rings, active nav |
+| `--kf-blue-deep` | `#0A6FB8` | kingfisher wing shadow, pressed states |
+| `--kf-orange` | `#FF7A1F` | **accent 2**: kingfisher breast. Primary CTA, highlights, hottest calendar cells |
+| `--gold-glow` | `#FFC94A` | golden fish, Gold labels, Dickson constellation |
+| `--metal-bronze` | `#C9844A` | "Bronze" layer label |
+| `--metal-silver` | `#C7D1DB` | "Silver" layer label |
+| `--metal-gold` | `#F2C14E` | "Gold" layer label |
+| `--ink` | `#EAF3F8` | main text |
+| `--ink-muted` | `#93AABD` | secondary text |
+| `--ink-faint` | `#5D7489` | captions, axis labels |
+| `--card` | `rgba(16, 38, 60, 0.62)` | glass cards (with `backdrop-filter: blur(12px)`) |
+| `--card-border` | `rgba(147, 170, 189, 0.16)` | 1 px card border |
 
 Rules:
-- Never invent facts, numbers, dates or links. Hide anything that depends on an unfilled T1–T10 item.
-- All copy lives in src/content/site.ts. Use only the canonical links.
-- Follow the wireframes (4.1), design tokens (3.1–3.5) and illustration style (3.6) exactly.
-- Move Herry_Resume.pdf to public/resume.pdf. Add pages.yml exactly as in section 9.
-- Follow the commit rules in section 14. Save all these rules in CLAUDE.md first.
+- Only two accent hues: `--kf-blue` and `--kf-orange`. Gold is reserved for the golden fish, Gold layer and Dickson.
+- Text contrast ≥ 4.5:1 on its actual background (check against the darkest and lightest water behind it).
+- Page background is a single tall gradient: sky → surface → bronze → silver → gold, positioned so each section sits in its layer.
 
-When done: list the commits, the remaining TODOs for me, and how to preview locally. If DESIGN.md is unclear, ask me instead of guessing.
-```
+### 4.2 Typography
+Self-hosted with `@fontsource` (no Google Fonts requests).
 
-**Prompt 2: profile README**
-```
-Read DESIGN.md section 11. Create README.md for repo herryvo06/herryvo06 with the same palette and voice, and a static assets/river.svg placeholder (generated in Phase 3). Use only the canonical links. Follow the commit rules in section 14.
-```
+| Role | Font | Sizes (desktop) |
+|---|---|---|
+| Display (name, section titles) | **Bricolage Grotesque** 700/800 | name 88–112 px (`clamp`), H2 48 px |
+| Body | **Inter** 400/500/600 | 17–18 px, line-height 1.6 |
+| Mono (depth tags, numbers, code, labels) | **JetBrains Mono** 400/600 | 13–15 px, uppercase tracking 0.08em for tags |
 
-**Then:** preview with `npm run dev`, check `site.ts` against the résumé, push the branch, open a pull request, merge to `main`, watch the Actions run turn green, open https://herryvo06.github.io, click every link, download the résumé and check its links, then add the site to LinkedIn and GitHub.
+Numbers in stats use `font-variant-numeric: tabular-nums`.
 
-### Phase 2: signature interactive (next weekend)
-> Read DESIGN.md. Implement KM 12 Cast a line per section 5: catches from `site.ts`, pure logic in `src/lib/catch.ts` with Vitest tests (no repeats until all are caught), keyboard support, the "Show all catches" fallback, the logbook counter, lazy-loaded. Then implement KM 38 Riverbank (300-tree counter; testimonials hidden until real quotes exist) and `/projects/<slug>` detail pages that work on GitHub Pages.
+### 4.3 Spacing, layout, breakpoints
+- 8 px spacing scale. Content max width 1200 px, side padding 48 px (desktop) / 20 px (mobile).
+- Each section ≥ 100 vh tall on desktop so the dive feels physical; content vertically centred.
+- Right gutter of 88 px reserved for the depth nav (desktop).
+- Breakpoints: `sm 640`, `md 768`, `lg 1024`, `xl 1280`, `2xl 1536`.
+- Cards: radius 20 px, 1 px border, glass background, inner padding 28–32 px.
 
-### Phase 3: hub pipeline (week 3)
-> Read DESIGN.md sections 8, 10 and 11. Build the hub in `herryvo06/herryvo06`: extract → DuckDB transform → pydantic contracts → `river.json` + generated `river.svg`, pytest tests, a daily `refresh.yml` cron that commits only on change and sends a `repository_dispatch` to the website repo. In the website, add `scripts/sync_hub.py` + the workflow step, and size the fish from `river.json`.
-
-### Phase 4: projects + polish (ongoing)
-Build Bite Forecast (section 13) and make it case study 3. Add the Dickson-root hero ripple. Consider a custom domain. Publish two Field notes. Every time something changes, update LinkedIn, GitHub, the résumé and the site **together**.
+### 4.4 Motifs
+- **Fishing line:** 1.5 px line, colour by layer, slight catenary sag.
+- **Ripples:** concentric ellipses on the water surface and around the portrait.
+- **Light shafts:** soft diagonal gradients from the surface, fading by Silver.
+- **Particles:** a few slow-rising bubbles; plankton specks that glow faintly in Gold. Max 40 particles.
+- **Depth tags:** mono labels like `05m · BRONZE` next to each section heading.
+- **Layer boundaries:** a faint horizontal line with the metal label (`BRONZE`, `SILVER`, `GOLD`) at the left edge.
 
 ---
 
-## 15. Maintenance: how to update the site
+## 5. Illustration and character spec
 
-| Change | Files to edit | Then |
+### 5.1 Style
+Flat vector with depth: 2–4 tones per shape, soft gradients for volume, one rim light from above, no outlines (or 1 px darker outline only where needed for separation). Elegant, not cartoony. All art is **hand-built inline SVG**, React components, `viewBox`-based, no raster images except the portrait and project figures. **No AI-generated images** (D5).
+
+### 5.2 Kingfisher (hero character, built first)
+- Species reference: common kingfisher (*Alcedo atthis*): cobalt-to-cyan back and crown (`--kf-blue`, `--kf-blue-deep`), orange breast and cheek (`--kf-orange`), white throat patch, long dagger beak (dark), small red-orange feet, short tail.
+- **Rigged parts** (separate `<g>` with transform origins set at joints): `body`, `head`, `beak`, `eye` (with highlight), `wingL`, `wingR`, `tail`, `feet`.
+- **Poses** (each a set of part transforms, tweenable): `perched`, `alert` (head forward), `dive` (wings swept back, body straight, beak down), `swim` (underwater streamline), `holding` (beak holding a small golden fish), `nav` (small simplified pose for the depth nav icon).
+- Sizes: hero 220–280 px wide; nav icon 36 px. The nav icon uses the same parts, simplified.
+- Idle life: blink every 3–6 s, small head tilts, feather shimmer on the back (gradient shift).
+
+### 5.3 Fish
+- **Ordinary fish:** 3 species shapes (slim, round, long), body + dorsal fin + tail parts. Colours from the water palette, lightened, so they read as "data" rather than decoration. Tail wag and body sway while swimming.
+- **Golden fish (Gold layer):** same anatomy, `--gold-glow` body with radial glow (cheap: a blurred duplicate behind, not a heavy SVG filter on every frame).
+- **Dickson golden fish:** largest and most detailed, faint φ pattern on the scales, stronger glow, a trail of tiny light particles.
+
+### 5.4 Rod, line, lure
+- Bamboo-style rod reaching in from the left edge of the hero, slight bend.
+- Line from rod tip to the lure; it follows the lure with a smooth catenary (spring physics).
+- Lure: small orange-and-blue fly (kingfisher colours).
+
+### 5.5 Lake scene
+- Horizon with distant reeds/treeline silhouettes, a few stars, a soft moon glow (static; no time-of-day logic).
+- Water surface with animated ripples.
+- Layer bands as in 4.1; lake bed at the bottom of Gold with stones and the Dickson constellation.
+
+### 5.6 Art approval gate (D5)
+Phase 1 produces a **preview page** (`/preview`, dev-only route) showing each character in every pose on light and dark backgrounds. Herry approves before any section is built. If after 2–3 feedback rounds the kingfisher still is not a "wow", Herry will draw or commission it and code will only handle motion.
+
+---
+
+## 6. Motion spec
+
+Library: **GSAP** + **ScrollTrigger** (free, including plugins), via `@gsap/react` `useGSAP`. One GSAP context per component, cleaned up on unmount.
+
+### 6.1 Global rules
+- Animate only `transform` and `opacity` (and SVG attributes where unavoidable). 60 fps target on a mid laptop.
+- Easing: `power2.out` for UI, `power3.in` for the dive, `sine.inOut` for idle loops.
+- **`prefers-reduced-motion: reduce`:** no intro, no parallax, no swimming loops; static final frames; fish shown in place; scroll jumps instead of smooth scroll.
+- Pause all loops when the tab is hidden and when the hero is off-screen.
+
+### 6.2 Hero intro: "the kingfisher's dive" (D3), total ≤ 4.0 s, plays once per session (`sessionStorage`)
+| Time | Event |
+|---|---|
+| 0.0–0.6 s | Night lake fades in; stars twinkle; kingfisher `perched` on the rod. |
+| 0.4–1.6 s | Name types/fades in in the sky; role line follows. CTAs fade in at 1.2 s. |
+| 1.8–2.2 s | Kingfisher `alert` → `dive`; plunges along an arc into the water. |
+| 2.2–2.5 s | Splash + ripple rings on the surface. |
+| 2.4–3.6 s | Line drops through the layers; labels flash `BRONZE` → `SILVER` → `GOLD` as it crosses each boundary. |
+| 3.6–4.0 s | Line stops in front of a glowing golden fish; tagline appears. Interaction unlocks. |
+- **Skip** button (bottom-left, keyboard focusable, also `Esc`) jumps to the final frame.
+- The CTAs are clickable from 1.2 s; the intro never blocks scrolling (scrolling skips it).
+
+### 6.3 Hero interaction
+- The lure follows the cursor within the water area (spring, slight lag); the line follows the lure.
+- Ordinary fish within ~160 px turn towards the lure and nibble; then swim off.
+- The Dickson golden fish avoids the lure (section 8.8).
+
+### 6.4 Scroll = dive
+- Background gradient position is scrubbed by scroll, so the water darkens as you descend.
+- Light shafts fade out by Silver; plankton glow fades in at Gold.
+- Section content reveals: fade + 24 px rise, once, staggered 60 ms.
+- Contact ("Reel it in"): as it enters, the line in the nav retracts upward and the kingfisher returns to the surface pose.
+
+### 6.5 Depth nav motion (D4)
+Kingfisher icon position = scroll progress (scrubbed). Pose switches by layer: surface `perched`, Bronze/Silver `swim`, Gold `holding`, Contact `perched` at top. Clicking an anchor: quick dive tween of the icon + smooth scroll (0.8 s).
+
+---
+
+## 7. Information architecture and layout
+
+Single page, sections in depth order (D3). Router only for `/preview` (dev) and the 404 page; case studies open as accessible dialogs with deep links via hash (`#project-sea`, `#project-dickson`).
+
+| Depth tag | Section id | Heading | Layer |
+|---|---|---|---|
+| `00m` | `#surface` | (Hero) | sky + surface |
+| `02m` | `#about` | About | just below surface |
+| `05m` | `#experience` | Experience | Bronze |
+| `08m` | `#stack` | Tech Stack & Ecosystem | Bronze → Silver |
+| `12m` | `#activity` | GitHub Activity 2026 | Silver |
+| `18m` | `#projects` | Projects | Gold |
+| `↑` | `#contact` | Reel it in | back to surface (visual: line rising) |
+
+### 7.1 Depth-line navigation (D4)
+- Fixed, right edge, vertically centred, 70 vh tall. A thin vertical fishing line with 7 anchor points labelled by depth: `0m Surface`, `2m About`, `5m Experience`, `8m Tech stack`, `12m GitHub 2026`, `18m Projects`, `↑ Reel it in`.
+- Line colour changes along its length: bronze → silver → gold segments.
+- The kingfisher icon clings to the line and slides with scroll progress.
+- Hover/focus on an anchor shows the section name in a small label to the left. Active anchor glows `--kf-blue`.
+- Semantics: `<nav aria-label="Sections">` with a list of links; `aria-current="true"` on the active one. Keyboard: Tab through anchors, Enter to jump.
+- Mobile (< 1024 px): slim horizontal progress line at the bottom with the kingfisher icon riding it; tap opens a sheet with the 7 links.
+
+### 7.2 Persistent UI
+- Top-left: small wordmark `Herry Vo` (appears after leaving the hero).
+- Top-right: `Résumé ↓` button (appears after leaving the hero).
+- Skip-to-content link as the first focusable element.
+
+---
+
+## 8. Section specs with acceptance criteria
+
+### 8.1 Hero · `00m` (D3, D6)
+**Layout (desktop):** full viewport. Sky in the top 45 %, water below. Rod from the left edge; kingfisher on the rod. Text block centred-left in the sky:
+- `Herry Vo` (display, huge)
+- Rotating fact line (mono, typed with cursor), cycles every 3.5 s
+- Two CTAs: **Download Résumé** (orange, primary, `/resume.pdf`, `download`) · **Cast me a message** (outline blue, scrolls to `#contact`)
+- Small icon row: GitHub, LinkedIn, Email
+- Tagline appears in the water near the golden fish at the end of the intro.
+
+**Copy (drafts; Herry will rewrite later, keep them in `site.ts`):**
+- Tagline: *I dive through raw data to land the insight.*
+- Rotating facts:
+  1. `Data Engineering intern-to-be · Summer 2027`
+  2. `Math + CS @ Knox College · 4.0 GPA`
+  3. `Traced $16B of remittances into Vietnam with a Python ETL pipeline`
+  4. `Presented Dickson polynomial research at 2 math conferences (Rose-Hulman & WIMIN 2026)`
+
+**Acceptance:**
+- [ ] Name, role fact, both CTAs visible without scrolling at 1280×720.
+- [ ] Intro ≤ 4 s, skippable (button + Esc + scroll), once per session, off under reduced motion.
+- [ ] Lure follows cursor; ordinary fish react; Dickson fish avoids (8.8).
+- [ ] Rotating facts pause on hover/focus and are announced politely (`aria-live="polite"` on change, not on every keystroke).
+
+### 8.2 About · `02m` (D7)
+Two columns (5/7 split).
+- **Left, "The Angler":** portrait in a round frame with animated ripple rings; under it 3 sentences `[TODO: Herry writes]`. Until then, use this draft (flag `bioIsDraft: true` in `site.ts`; it may ship only if Herry approves it):
+  > I'm Herry, a Math + CS student at Knox College who likes finding the structure hidden in messy data. I build pipelines that turn raw sources into numbers people can trust. I'm looking for a Summer 2027 Data Engineering internship, on my way to Analytics Engineering.
+- Keywords as **bobbing fishing floats** (float shape with the label beside it, gentle bob, staggered): `ETL Pipelines`, `SQL`, `Data Modeling`, `Python`, `Math Research`.
+- **Right, "Catch Log" (Honors & Awards):** a log list, each row: small fish icon · title · detail · year (mono).
+
+| Title | Detail | Year |
 |---|---|---|
-| New job or new dates | résumé → `public/resume.pdf` · `site.ts` (roles) · LinkedIn · GitHub README | PR → merge |
-| New project | project repo README first · `site.ts` (caseStudies + catches) · image in `public/projects/` · GitHub pins | PR → merge |
-| Fill a TODO (T1–T10) | the table at the top of this file · `site.ts` | PR → merge |
-| New post | `src/content/notes/<slug>.md` · `site.ts` (notes list) | PR → merge |
+| Dean's List | 3 terms, Knox College | `[TODO]` |
+| Knox Trustees Scholar | Knox College | `[TODO]` |
+| Land of Lincoln Award | Knox College | `[TODO]` |
+| Presenter | Rose-Hulman Undergraduate Mathematics Conference | 2026 |
+| Presenter | Undergraduate Mathematics Conference, WIMIN | Sep 2026 |
+| Certification | Google Data Analytics | `[TODO]` |
+| Certification | HackerRank SQL (Advanced) | `[TODO]` |
+| Certification | CodePath TIP 103 · AI 201 | `[TODO]` |
 
-- Record every release in **`CHANGELOG.md`** (`## v1.1 · 2026-12-05` + bullets), so the site's history is itself proof of work.
-- Once a month: click every link, re-run Lighthouse, and check the résumé PDF is the latest one.
+Rows with a `[TODO]` year render without the year until filled (never a placeholder).
+
+**Acceptance:**
+- [ ] Portrait served as WebP with `srcset`, `alt="Portrait of Herry Vo"`, ≤ 60 KB at 400 px.
+- [ ] All Catch Log entries match the résumé.
+
+### 8.3 Experience · `05m · Bronze` (D8)
+**Layout:** a vertical fishing line down the centre-left; each role is a hook with a card to its right. Two groups with small headings **Now** and **Before**.
+Each card: title (bold) · organisation · dates (mono) · location · one highlight line with a number · stack chips. Click/Enter expands the full résumé bullets (disclosure with animated height).
+
+Copy **character for character** from the résumé:
+
+**Now**
+1. **Data Support Assistant** · ITS Team, Knox College · Galesburg, IL · Sep 2026 – Present
+   - Highlight: *Excel VBA macros classify 100+ Jira records monthly, saving 3 hours per reporting cycle.*
+   - Stack: Excel, VBA, Jira, Reftab
+   - Bullets:
+     - Resolve 30+ Jira Service Desk tickets weekly by diagnosing Wi-Fi connectivity, account access, and device configuration issues, documenting troubleshooting steps and resolution outcomes
+     - Develop Excel VBA macros to standardize incident categories, classify 100+ Jira records monthly, and refresh PivotTable summaries of ticket volume and resolution status, saving 3 hours per reporting cycle
+     - Reconcile Reftab asset IDs, serial numbers, and device assignments against equipment checkout logs, identifying status mismatches and correcting outdated inventory records across 200+ devices
+2. **EdTech Analytics Assistant** · Brightspace LMS Team, Knox College · Galesburg, IL · Aug 2026 – Present
+   - Highlight: *Analyzed 600+ survey responses with pandas and Seaborn; found 5 usability issues across 4 testing sessions.*
+   - Stack: Python, pandas, Seaborn
+   - Bullets:
+     - Analyze 600+ Brightspace survey responses using pandas and Seaborn to identify recurring navigation and assignment-tracking issues
+     - Identify 5 usability issues across 4 student testing sessions involving course discovery, module navigation, assignment submission, deadline tracking, and grade access; develop 20+ targeted guides and FAQs
+
+**Before**
+
+3. **SQL & Database Architecture Extern** · Extern | Breaking Games · Remote · Aug 2026 – Oct 2026
+   - Highlight: *Designed a relational MySQL schema for 6 e-commerce datasets.*
+   - Stack: MySQL, SQL, HTML
+   - Bullets:
+     - Designed a relational MySQL schema for 6 e-commerce datasets and wrote SQL queries for sales and marketing analysis
+     - Analyzed conversion, cart abandonment, and campaign performance metrics to identify customer-behavior trends
+     - Cross-checked SQL and AI-assisted analyses against source records; developed an HTML dashboard for business stakeholders
+4. **Undergraduate Researcher – Dickson Self-reciprocal Polynomials** · Knox College · Advisor: Prof. Neranga Fernando · Galesburg, IL · Nov 2025 – Mar 2026
+   - Highlight: *Python + SymPy pipeline to test conjectures; presented at Rose-Hulman 2026.*
+   - Stack: Python, NumPy, SymPy, Matplotlib, LaTeX
+   - Bullets:
+     - Built a Python pipeline with NumPy and SymPy to generate Dickson polynomials, automate factorization and root analysis, and computationally test mathematical conjectures
+     - Visualized polynomial root distributions and symmetry patterns using Matplotlib, translating computational findings into LaTeX proofs and presenting results at the 2026 Rose-Hulman Undergraduate Mathematics Conference
+5. **Data Analytics Intern** · MathExpress Center · Hanoi, Vietnam · May 2025 – Aug 2025
+   - Highlight: *Power BI dashboards that helped 50+ more students earn A grades.*
+   - Stack: Excel, Power BI
+   - Bullets:
+     - Tracked attendance and assessment scores for 300+ students in Excel using PivotTables and VLOOKUP
+     - Developed Power BI dashboards to identify learning gaps and guide targeted tutoring interventions, contributing to 50+ additional students earning A grades
+     - Prepared monthly progress reports for 50+ parents, translating academic data into actionable learning recommendations
+
+**Acceptance:**
+- [ ] Titles, organisations, dates identical to the résumé (a unit test compares `site.ts` against `src/content/resume-facts.json`).
+- [ ] Disclosures are keyboard operable with `aria-expanded`.
+
+### 8.4 Tech Stack & Ecosystem · `08m` (D9, D10)
+**Layout:** a table-like grid of exactly **8 groups** (left: emoji + group name; right: badges), styled as glass rows. Badges have an icon (Simple Icons SVG, monochrome, tinted) + name.
+**Two tiers:** `heavy` = heavily used (larger badge, full colour, subtle glow) · `regular` = regularly used (smaller badge, muted). Legend above the grid: `● Heavily used  ○ Regularly used`.
+Hover/focus shows a tooltip "Used in: …" when `usedIn` is set.
+
+| Group | Tools (order as shown) |
+|---|---|
+| 🏢 Data Warehouse | SQL, MySQL, PostgreSQL, Snowflake, BigQuery |
+| 🌊 Data Lakehouse | Databricks, DuckDB, Delta Lake, Apache Iceberg |
+| 🔄 Data Processing & Transformation | Python, pandas, NumPy, dbt Core, Apache Spark, Kafka |
+| 📥 Data Integration & Reverse ETL | Airbyte, Fivetran |
+| ⚙️ Orchestration | Apache Airflow, Dagster |
+| 📊 BI & Analytics | Power BI, Excel, Tableau, Looker Studio, Streamlit |
+| 🚀 DevOps & Cloud | Git, GitHub, GitHub Actions, Docker, AWS (S3), GCP |
+| 🤖 AI Tooling | Claude Code, Cursor |
+
+Initial tiers (from the résumé; Herry will adjust in `site.ts`): `heavy` = SQL, MySQL, Python, pandas, NumPy, Power BI, Excel, Git, GitHub; everything else `regular`. Known `usedIn`: pandas → SEA Financial Flows, Brightspace analysis · MySQL → Breaking Games extern · Power BI → MathExpress · DuckDB, GitHub Actions → The Insight Lake pipeline.
+Each tool also has `enabled: boolean` so Herry can hide a tool until there is hands-on work behind it. `[TODO: Herry confirms tiers]`
+
+**Acceptance:**
+- [ ] Exactly 8 groups, names as above.
+- [ ] Tier is conveyed by size and text (visually hidden "heavily used"), not colour alone.
+
+### 8.5 GitHub Activity 2026 · `12m · Silver` (D11)
+Data from `src/data/github.json` (section 9.3). Layout: two columns (≈ 60/40).
+
+**Left card:**
+- Headline: `{total} contributions · 2026` and the range `Jan 1, 2026 – {lastDay}` (right-aligned, muted).
+- **Isometric 3D contribution calendar** (SVG, no 3D library): 7 rows (weekdays) × N weeks from Jan 1, 2026 to the last day in the data. Each day is an isometric block; block height ∝ contributions (log-ish scale, cap at the 95th percentile); colour ramp: empty (silver water, slightly lighter) → `--surface` → `--kf-blue` → `--kf-orange` for the top bucket. Month labels along the front edge. Hover/focus on a block: tooltip `Mar 14, 2026 · 6 contributions`. Blocks rise in with a stagger the first time the section enters view.
+- Three stat cards: **Current streak** (`N days`, range), **Longest streak** (`N days`, range), **Active days** (`N / total days`).
+- Legend `Less ▢▢▢▢ More` and a disclosure "Weekly rhythm and monthly numbers" revealing a small weekday bar chart + monthly table.
+
+**Right column:**
+- **GitHub stats** card: Contributions · Commits authored · Pull requests · Issues opened · Repos contributed to · Stars earned (icon, label, tabular number; contributions in `--kf-orange`).
+- **Top languages** card: a single stacked bar + legend with percentages, toggle **By size / By repo**.
+- Header row: `Refreshed {relative time}` (from `generatedAt`) and `View on GitHub ↗`.
+- Footnote: *From the GitHub API via a Python + DuckDB medallion pipeline in my profile repository. Private repositories count as numbers only.*
+
+Accessibility: the calendar has a visually hidden table alternative (month × contributions).
+Do not copy another site's look: use our palette, fonts and glass cards.
+
+**Acceptance:**
+- [ ] Renders from `github.json` only; no API calls from the browser.
+- [ ] Unit tests: streak display, date range, empty/stale state (shows "Data refreshing" rather than zeros if the file is missing or older than 7 days).
+
+### 8.6 Projects · `18m · Gold` (D13)
+**Layout:** fish cards in a row (2 real + 1 ghost). Each card is shaped like a stylised fish tag (rounded card with a fish silhouette and a gold rim when Depth = Gold).
+
+**Card fields:** **Species** (type) · **Spot** (data source) · **Bait** (stack) · **Weight** (headline number) · **Depth** (🥉 Bronze: code runs · 🥈 Silver: README + tests · 🥇 Gold: measurable result + case study). Buttons: **Read the case study** (opens dialog) · **Repo ↗** / **Slides ↗**.
+
+**Case study dialog** (full-screen sheet, focus-trapped, Esc closes, URL hash updates): **The question → The data → The approach (diagram) → The result → What I'd change**, with figures.
+
+#### Project 1 · Southeast Asia Financial Flows Analytics
+- Species: ETL + analysis · Spot: World Bank / KNOMAD (3 datasets) · Bait: Python, pandas, NumPy, Matplotlib, Seaborn · Weight: **$1.6B → $16.0B** · Depth: 🥇
+- **The question:** Millions of Vietnamese work abroad and send money home. How big has that flow become, and how does it compare with foreign investment and with Vietnam's neighbours?
+- **The data:** KNOMAD inward remittance flows (2000–2024, ~210 economies, xlsx); World Bank WDI FDI net inflows and GDP (csv). Integrated into **275 country-year records across 11 Southeast Asian economies (2000–2024)**.
+- **The approach:** diagram `raw xlsx/csv → standardize country identifiers → handle missing values (KNOMAD zeros treated as missing) → ASEAN panel → analysis tables → figures`. Built as `run_pipeline.py` + `src/` modules.
+- **The result:** remittances grew **10.1×** ($1.6B in 2000 → $16.0B in 2024, **10.1% CAGR**); in 2024 they were **79% of FDI** ($20.2B); Vietnam is **#3 in ASEAN** with an **18%** share; relative to GDP, remittances fell from a ~8% peak (2007) to ~3.3% since 2015. Figures: `01_vietnam_remittance_trend`, `02_remittances_vs_fdi`, `04_asean_2024_ranking`.
+- **What I'd change:** from the repo's data-quality notes: KNOMAD stores "not reported" as 0; Cambodia (~2019) and Indonesia (~2005) show series revisions; FDI is net and volatile, so the comparison is order of magnitude. Next step `[TODO: Herry confirms or rewrites]`.
+- Link: repo URL (2.2).
+
+#### Project 2 · Dickson Self-reciprocal Polynomials (the rare golden fish)
+- Species: Math research · Spot: Dickson polynomials generated with SymPy · Bait: Python, NumPy, SymPy, Matplotlib, LaTeX · Weight: **complete classification over ℤ, ℤ₂, ℤₚ (p ≥ 5)** · Depth: 🥇
+- **The question:** when is the Dickson polynomial of the (k+1)-th kind, Dₙ,ₖ(x), self-reciprocal (palindromic coefficients) over ℤ and over ℤₚ?
+- **The data:** families of Dₙ,ₖ(x) = Σ_{i=0}^{⌊n/2⌋} ((n − ki)/(n − i)) · C(n − i, i) · (−1)^i · x^{n−2i}, generated and factored programmatically.
+- **The approach:** a Python + NumPy + SymPy pipeline that generates polynomials, automates factorization and root analysis, and tests conjectures; Matplotlib root plots; results turned into LaTeX proofs.
+- **The result (from the slides):**
+  - Over ℤ: if Dₙ,ₖ is self-reciprocal then n is even; for even n > 1 it is self-reciprocal **iff (k, n) ∈ {(1, 4), (3, 2)}**: D₄,₁ = x⁴ − 3x² + 1 and D₂,₃ = x² + 1.
+  - Over ℤ₂: k = 0 never; k = 1 iff n = 2 or 4.
+  - Over ℤₚ, p > 5: iff (k, n) ∈ {(1, 4), (3, 2)}. p = 5: a full family classification.
+  - Over ℤ₃: an open conjecture.
+  - Presented at the **Rose-Hulman Undergraduate Mathematics Conference 2026** and **WIMIN 2026** (Sep 26, 2026). Advisor: Prof. Neranga Fernando.
+- **What I'd change / next:** settle characteristic 3; explore applications in coding theory (from the slides' Future Research).
+- Link: **Slides ↗** `/dickson.pdf`.
+
+#### Ghost card
+Faded fish silhouette, dashed border, text: **More catches coming soon** · *New projects are on the line.* Not clickable.
+
+**Acceptance:**
+- [ ] All numbers match the SEA README and the slides exactly.
+- [ ] Dialog: focus trap, Esc, returns focus to the triggering card, deep link by hash.
+
+### 8.7 Contact · "Reel it in" (D14)
+**Layout:** the scene rises back toward the surface; the kingfisher returns to `perched`.
+- **Cast me a message:** heading + one line (*Open to Summer 2027 Data Engineering internships.* + reply-time promise `[TODO: Herry confirms]`). Four floats (large buttons shaped like fishing floats): **Email**, **LinkedIn**, **GitHub**, **Résumé**.
+- **Tackle Box:** heading *Tackle Box · drop a bait*, text: *Ask me a data question. I'll answer with a small analysis.* Button **Drop a bait 🪱** → `https://github.com/herryvo06/herryvo06/issues/new?template=bait.yml`. Below: **Catches**, answered questions from `github.json → tackleBox.catches` (title, date answered, link). If none: *The first catch is waiting for your bait.*
+- **Footer:** Email · LinkedIn · GitHub · Résumé · **Source on GitHub** · `© 2026 Herry Vo` · small kingfisher mark.
+- No booking link.
+
+**Acceptance:**
+- [ ] Every link works; email uses `mailto:`.
+- [ ] Catches render from data, newest first, max 6, with "See all" link to the issues list.
+
+### 8.8 The Dickson golden fish (D15)
+- **Path:** roots of **D₄,₁(x) = x⁴ − 3x² + 1**, which are **x = ±φ, ±1/φ** (φ = (1+√5)/2 ≈ 1.618, 1/φ ≈ 0.618). They form reciprocal pairs (r, 1/r): (φ, 1/φ) and (−φ, −1/φ). Compute them at build time (`scripts/dickson_roots.py` with NumPy → `src/data/dickson.json`) so the numbers are real, not typed by hand.
+- **Render:** in the Gold band of the hero (and on the lake bed), the four roots are mapped on a horizontal axis as faint glowing star points; reciprocal pairs are joined by arcs (one pair above the axis, the other below), forming a constellation. The fish swims a smooth closed path through the four roots along those arcs. On hover near the constellation: `D₄,₁(x) = x⁴ − 3x² + 1 · roots ±φ, ±1/φ`.
+- **Rarity:** appears ~8 s every ~20 s; enters from the dark, swims the path, then fades.
+- **Catch:** it steers away when the lure is within 120 px but cannot leave its path, so the visitor catches it by placing the lure ahead of it. Catch = lure within 28 px of the fish's head.
+- **Reward:** the line snaps taut, the nav kingfisher switches to `holding`, and a dialog opens: *You caught the rarest fish in the lake.* → three steps: **The question** · **The pipeline** (Python + SymPy testing conjectures) · **The result** (the theorems, highlighting that D₄,₁'s roots are the golden ratio) + **View slides**. The same story is reachable from Project 2.
+- **Accessibility:** a **Reveal the golden fish** button (visible on focus, always visible under reduced motion) opens the same dialog.
+
+**Acceptance:**
+- [ ] `dickson.json` holds the 4 roots computed by NumPy; a test checks each root satisfies the polynomial (|f(r)| < 1e-9) and each pair multiplies to 1.
+- [ ] Catchable with a mouse in under ~30 s by an average user; reveal button works by keyboard.
+
+### 8.9 404 page
+Dark lake, kingfisher looking puzzled at an empty line: *Nothing biting here.* Button: **Back to the surface**.
+
+---
+
+## 9. Content model and data contracts
+
+### 9.1 `src/content/site.ts` (single source of visitor-facing copy)
+```ts
+export type Tier = "heavy" | "regular";
+export type Depth = "bronze" | "silver" | "gold";
+
+export interface Site {
+  meta: { title: string; description: string; url: string; ogImage: string };
+  person: { displayName: string; fullName: string; school: string; target: string };
+  links: { github: string; linkedin: string; email: string; resume: string; source: string; tackleBoxNew: string; tackleBoxAll: string };
+  hero: { tagline: string; rotatingFacts: string[]; ctas: { resume: string; contact: string } };
+  about: { bio: string[]; bioIsDraft: boolean; keywords: string[]; catchLog: { title: string; detail: string; year?: string }[] };
+  experience: { group: "now" | "before"; title: string; org: string; location: string; dates: string; highlight: string; stack: string[]; bullets: string[]; advisor?: string }[];
+  stack: { group: string; emoji: string; tools: { name: string; icon: string; tier: Tier; enabled: boolean; usedIn?: string[] }[] }[];
+  projects: {
+    id: string; name: string; species: string; spot: string; bait: string[]; weight: string; depth: Depth;
+    links: { label: string; href: string }[];
+    caseStudy: { question: string; data: string; approach: string; diagram: string[]; result: string[]; change: string; figures: { src: string; alt: string }[] };
+  }[];
+  ghostCard: { title: string; subtitle: string };
+  contact: { heading: string; line: string; tackleBox: { heading: string; text: string; button: string; empty: string } };
+  dickson: { revealLabel: string; caughtTitle: string; steps: { title: string; body: string }[] };
+  nav: { id: string; depth: string; label: string }[];
+}
+```
+
+### 9.2 `src/content/site.test.ts` validation
+- No empty strings; no `TODO`, `lorem`, `xxx` in any visitor-facing string.
+- All URLs start with `https://`, `mailto:` or `/`.
+- Experience title/org/dates equal `src/content/resume-facts.json`.
+- Exactly 8 stack groups with the names in 8.4.
+- Nav has 7 entries in the order of section 7.
+
+### 9.3 `github.json` (produced by the pipeline, copied to `src/data/github.json`)
+```json
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-30T06:00:00Z",
+  "range": { "from": "2026-01-01", "to": "2026-11-29" },
+  "calendar": [{ "date": "2026-01-01", "count": 0 }],
+  "totals": { "contributions": 0, "commits": 0, "pullRequests": 0, "issues": 0, "reposContributedTo": 0, "starsEarned": 0 },
+  "streaks": {
+    "current": { "days": 0, "start": null, "end": null },
+    "longest": { "days": 0, "start": null, "end": null }
+  },
+  "activeDays": { "active": 0, "total": 0 },
+  "weekday": [0, 0, 0, 0, 0, 0, 0],
+  "monthly": [{ "month": "2026-01", "count": 0 }],
+  "languages": {
+    "bySize": [{ "name": "Python", "pct": 0.0 }],
+    "byRepo": [{ "name": "Python", "pct": 0.0 }]
+  },
+  "tackleBox": { "catches": [{ "title": "", "url": "", "answeredAt": "" }], "open": 0 }
+}
+```
+The site validates this shape at build time (zod or a hand-written guard) and fails the build if invalid. Until the pipeline runs, commit a clearly labelled sample file and show "Data refreshing" in the UI.
+
+### 9.4 `dickson.json`
+```json
+{ "polynomial": "x^4 - 3x^2 + 1", "n": 4, "k": 1, "roots": [-1.618, -0.618, 0.618, 1.618], "pairs": [[0.618, 1.618], [-0.618, -1.618]] }
+```
+(the script writes full float precision)
+
+---
+
+## 10. Site architecture (`herryvo06/herryvo06.github.io`)
+
+### 10.1 Stack (D16)
+Vite · React 19 · TypeScript (strict) · Tailwind CSS v4 · **GSAP + ScrollTrigger** (`@gsap/react`) · React Router (only `/preview` in dev and 404) · Vitest + Testing Library · ESLint + Prettier · `@fontsource/bricolage-grotesque`, `@fontsource/inter`, `@fontsource/jetbrains-mono` · Simple Icons (SVG paths) for tool logos · GitHub Pages via GitHub Actions.
+Python 3.12 is used only for `scripts/` (Dickson roots, image conversion).
+
+### 10.2 Repo layout
+```
+.github/workflows/pages.yml     test → build → deploy (push to main, daily cron, manual)
+public/
+  resume.pdf  dickson.pdf  og.png  favicon.svg  robots.txt  sitemap.xml  404.html
+  img/portrait-400.webp  img/portrait-800.webp
+  projects/sea/*.webp
+scripts/
+  dickson_roots.py              writes src/data/dickson.json
+  fetch_github_data.mjs         downloads gold/github.json from herryvo06/herryvo06 into src/data/
+src/
+  main.tsx  App.tsx
+  content/site.ts  content/site.test.ts  content/resume-facts.json
+  data/github.json  data/dickson.json  data/schema.ts
+  styles/tokens.css  styles/global.css
+  lib/gsap.ts  lib/useReducedMotion.ts  lib/useActiveSection.ts  lib/streaks.ts
+  components/
+    art/            Kingfisher.tsx  Fish.tsx  GoldenFish.tsx  DicksonFish.tsx  Rod.tsx  Lure.tsx
+                    LakeScene.tsx  Ripples.tsx  LightShafts.tsx  Particles.tsx  Float.tsx
+    nav/            DepthNav.tsx  MobileDepthBar.tsx
+    sections/       Hero.tsx  About.tsx  Experience.tsx  TechStack.tsx  Activity.tsx  Projects.tsx  Contact.tsx
+    activity/       IsoCalendar.tsx  StatCards.tsx  StatsPanel.tsx  LanguagesBar.tsx
+    projects/       FishCard.tsx  CaseStudyDialog.tsx  GhostCard.tsx
+    ui/             Button.tsx  Card.tsx  Tooltip.tsx  Dialog.tsx  DepthTag.tsx  SkipLink.tsx  Footer.tsx
+  pages/Home.tsx  pages/Preview.tsx (dev only)  pages/NotFound.tsx
+design/og.svg                   source of the share image
+DESIGN.md  CLAUDE.md  README.md
+```
+
+### 10.3 Performance budget
+- JS ≤ 180 KB gzip (GSAP included). Fonts: only needed weights, `font-display: swap`, preload the display font.
+- No layout shift from the intro (reserve space).
+- Images WebP, lazy-loaded below the fold. Large SVG scenes code-split per section.
+
+### 10.4 CI (`.github/workflows/pages.yml`)
+- Triggers: `push` to `main`, `schedule` daily at 07:00 UTC (after the pipeline at 06:00), `workflow_dispatch`.
+- Steps: checkout → setup Node 22 (npm cache) → `npm ci` → `node scripts/fetch_github_data.mjs` (falls back to the committed `src/data/github.json` if the fetch fails) → `npm run lint` → `npm test -- --run` → `npm run build` → upload Pages artifact → deploy.
+- Permissions: `contents: read`, `pages: write`, `id-token: write`.
+
+### 10.5 SEO and sharing
+`<title>Herry Vo · Data Engineering</title>`, meta description with the full name, canonical URL, Open Graph + Twitter card (`og.png` 1200×630 rendered from `design/og.svg`: night lake, kingfisher, name), `theme-color #070D1C`, `robots.txt`, `sitemap.xml`.
+
+---
+
+## 11. Data pipeline (`herryvo06/herryvo06`, the profile repo) (D12)
+
+### 11.1 Purpose
+Produce `gold/github.json` for the site and render the GitHub profile README from the **same** Gold data, so GitHub and the website always show the same numbers. A real, small medallion pipeline: the site illustrates the architecture it runs on.
+
+### 11.2 Layout
+```
+.github/workflows/pipeline.yml   daily 06:00 UTC + manual; tests, pipeline, commit outputs
+.github/ISSUE_TEMPLATE/bait.yml  Tackle Box issue form (label: bait)
+lake/
+  __init__.py
+  config.py        username, date range (2026-01-01 → today, UTC), paths
+  bronze.py        GitHub GraphQL + REST → bronze/YYYY-MM-DD/*.json (raw, untouched)
+  silver.py        DuckDB: bronze JSON → typed, deduped Parquet tables
+  gold.py          DuckDB SQL: metrics → gold/github.json
+  render_readme.py Gold → README.md (templates/README.md.j2)
+  streaks.py       pure streak functions (unit-tested)
+  run.py           orchestrates bronze → silver → gold → readme
+sql/
+  silver_*.sql     cleaning queries
+  gold_*.sql       metric queries
+tests/
+  test_streaks.py  test_silver.py  test_gold_schema.py  (fixtures in tests/fixtures/)
+bronze/  silver/  gold/        bronze kept 14 days; silver/gold overwritten each run
+templates/README.md.j2
+pyproject.toml    Python 3.12: duckdb, requests, jinja2, pytest
+README.md         generated profile README (same kingfisher identity and numbers as the site)
+PIPELINE.md       architecture explanation with the diagram below
+```
+
+### 11.3 Flow
+```
+GitHub GraphQL API ──▶ BRONZE  bronze/<date>/contributions.json, repos.json, issues_bait.json
+                        │  raw responses + fetch metadata, never edited
+                        ▼
+                      SILVER  silver/*.parquet (DuckDB)
+                        │  contributions_daily(date, count)
+                        │  repos(name, is_private, is_fork, stars)
+                        │  repo_languages(repo, language, bytes)
+                        │  bait_issues(number, title, state, labels, closed_at, url)
+                        │  rules: UTC dates, dedupe, forks excluded from languages,
+                        │         private repos → counts only (names dropped)
+                        ▼
+                      GOLD    gold/github.json (schema 9.3) + README.md
+                              SQL: totals, streaks (gaps-and-islands), active days,
+                              weekday & monthly, languages by size / by repo,
+                              Tackle Box catches (closed issues labelled `caught`)
+```
+
+### 11.4 GitHub API
+- GraphQL on `user(login: "herryvo06")`: `contributionsCollection(from: "2026-01-01T00:00:00Z", to: <now>)` → `contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }`, `totalCommitContributions`, `totalPullRequestContributions`, `totalIssueContributions`, `totalRepositoriesWithContributedCommits`; `repositories(ownerAffiliations: OWNER, first: 100)` → `name isPrivate isFork stargazerCount languages(first: 10) { edges { size node { name } } }`.
+- Tackle Box: REST `GET /repos/herryvo06/herryvo06/issues?labels=bait&state=all`.
+- Auth: `GITHUB_TOKEN` in Actions for public data. For private contribution counts, Herry may add a read-only fine-grained PAT secret `LAKE_TOKEN`; private repo names are never written to Silver or Gold.
+
+### 11.5 Tackle Box workflow
+- `bait.yml` issue form: title `Bait: <your data question>`, fields: question (required), context (optional), auto-label `bait`.
+- Herry answers with a comment containing a small analysis (chart or notebook link), adds label `caught`, closes the issue.
+- Gold lists `caught` issues as catches; `open` counts open `bait` issues. Issues labelled `spam` are excluded.
+
+### 11.6 Tests and workflow
+- `pytest` runs before the pipeline; if tests or schema validation fail, the job fails and the previous Gold stays.
+- The workflow commits `gold/`, `silver/`, the rendered `README.md` and pruned `bronze/` with message `chore(data): refresh lake YYYY-MM-DD`.
+
+---
+
+## 12. Build phases
+
+Each phase: implement → `npm run lint` + `npm test -- --run` + `npm run build` pass → **small commits per meaningful step** (`CLAUDE.md`) → short summary to Herry → wait for approval before the next phase. Never push without Herry's go-ahead.
+
+| Phase | Scope | Done when |
+|---|---|---|
+| **0 · Reset** | New branch `insight-lake` in the old repo. Remove the old Sông Lam UI (components, art, pages, styles, old docs), keep git history, `public/resume.pdf`, CI basics. Update deps, add GSAP, fonts, tokens, Tailwind theme, `site.ts` skeleton + validation test, `resume-facts.json`. Add new `DESIGN.md`, `CLAUDE.md`, assets (portrait WebP, `dickson.pdf`). | Blank dark page with tokens; lint, tests, build pass. |
+| **1 · Kingfisher preview** | `Kingfisher.tsx` with all parts and poses; `/preview` page showing poses, idle blink, pose-switch demo. | **Herry approves the kingfisher.** |
+| **2 · Fish, rod, lure** | `Fish`, `GoldenFish`, `DicksonFish`, `Rod`, `Lure` + preview; `dickson_roots.py` → `dickson.json` + test. | Herry approves. |
+| **3 · Lake + intro** | `LakeScene`, ripples, light shafts, particles, layer bands; intro timeline (6.2) with skip and reduced motion; lure interaction; Dickson fish path, avoidance, catch, reveal dialog. | Herry approves the hero. |
+| **4 · Skeleton + nav** | `Home` with 7 sections in order, scroll-depth background, `DepthNav` + mobile bar, persistent UI, footer, 404. | Nav works by mouse, keyboard, touch. |
+| **5 · About + Experience** | 8.2, 8.3. | Facts test passes; Herry reviews copy. |
+| **6 · Tech Stack** | 8.4 with tiers, icons, tooltips. | 8-groups test passes. |
+| **7 · Projects** | 8.6 cards, case-study dialogs, SEA figures as WebP. | Numbers verified against sources. |
+| **8 · Contact + Tackle Box UI** | 8.7, reading catches from `github.json` (sample data until the pipeline runs). | Links verified. |
+| **9 · Pipeline repo** | `herryvo06/herryvo06`: section 11 end to end, tests, workflow, profile README, issue form. | Workflow green; `gold/github.json` valid. |
+| **10 · Activity section** | 8.5 from real `github.json`; `fetch_github_data.mjs`; daily rebuild in CI. | Numbers match the GitHub profile. |
+| **11 · Polish + launch** | Lighthouse, OG image, sitemap, link check, mobile pass, reduced-motion pass, README with architecture diagram. Merge `insight-lake` → `main` only with Herry's go-ahead. | Launch checklist (13) all ticked. |
+
+---
+
+## 13. Quality bar and launch checklist
+
+**Make it yours**
+- [ ] Copy-paste test: nobody could mistake this for a template or for the reference sites.
+- [ ] Only-me facts on the first screen.
+- [ ] Interactive and real: lure + fish, Dickson golden fish, Tackle Box, live pipeline data.
+
+**Top to bottom**
+- [ ] Hero: name, role, pitch, CTAs without scrolling.
+- [ ] 2 projects written up as case studies: question, data, approach, result, what I'd change.
+- [ ] Every project links to a repo or slides.
+- [ ] Experience matches résumé and LinkedIn exactly.
+- [ ] Contact + up-to-date résumé, repeated in the footer.
+
+**Basics**
+- [ ] Deployed automatically from `main` via GitHub Actions; daily refresh works.
+- [ ] Checked at 1280, 1440, 1920 and on a phone; Lighthouse targets met.
+- [ ] Keyboard only: every interactive element reachable, visible focus ring (`--kf-blue`).
+- [ ] Reduced motion: no intro, no loops, everything still reachable.
+- [ ] Title, description, OG image set; no broken links; no TODO/placeholder text.
+
+---
+
+## 14. Decision log (interview 2026-11-30)
+
+| # | Decision |
+|---|---|
+| D1 | Rebuild from scratch: old UI and layout rejected; the first page must hook hard. |
+| D2 | Night-lake cross-section style, darker with depth; accents from the kingfisher (electric blue + burnt orange); rod, kingfisher and fish must be beautiful and impressive. |
+| D3 | Intro "kingfisher's dive": once, ≤ 4 s, skippable, reduced-motion safe; cursor controls the lure; scroll = dive, each section a depth; Résumé and Contact always on the first screen. |
+| D4 | Vertical depth-line navigation on the right edge with a kingfisher icon sliding with scroll; 7 depth anchors; colour by layer; click to dive; pose changes by layer. |
+| D5 | Art: code-drawn, rigged SVG; kingfisher first; preview approval before site code; fallback: Herry draws or commissions; no AI images. |
+| D6 | Display name "Herry Vo"; all copy English; tagline and facts are drafts; no hometown or Sa Pa details. |
+| D7 | About: "The Angler" (portrait, 3 sentences, float keywords) + "Catch Log" (honors, awards, certifications). Portrait provided. |
+| D8 | Experience: hook timeline, Now/Before, all 5 roles, résumé-exact, one highlight line + expandable bullets. |
+| D9 | Tech stack follows the reference table's categories. |
+| D10 | Exactly the 8 reference groups, no extra groups; two tiers: heavily used / regularly used. |
+| D11 | GitHub Activity: clear dashboard (isometric calendar, streaks, active days, stats, top languages, refreshed time), Jan 1, 2026 → today; lake theme in colour only. |
+| D12 | Two repos; Python + DuckDB medallion pipeline in `herryvo06/herryvo06`, pytest, daily Action, profile README from Gold; site reads `github.json` at build. |
+| D13 | Projects: SEA Financial Flows + Dickson research + "More catches coming soon". |
+| D14 | Contact: floats (Email, LinkedIn, GitHub, Résumé) + Tackle Box via GitHub issues; Herry answers within ~1 week; no booking link. |
+| D15 | Dickson golden fish swims through the real roots of D₄,₁(x) = x⁴ − 3x² + 1 (±φ, ±1/φ); rare, avoids the lure, catchable; reveal-button fallback. Presented at both Rose-Hulman 2026 and WIMIN 2026. |
+| D16 | Vite + React + TS + Tailwind + GSAP; top priority: a beautiful, impressive UI. |
+
+---
+
+## 15. Open TODOs for Herry
+
+| # | Item | Needed by |
+|---|---|---|
+| T1 | Fix résumé links (LinkedIn → `linkedin.com/in/herryvo`, GitHub → `github.com/herryvo06`); add WIMIN 2026; replace `public/resume.pdf`. | launch |
+| T2 | Confirm LinkedIn shows the same 5 roles, titles and dates. | launch |
+| T3 | Final tagline and rotating facts. | launch (drafts allowed meanwhile) |
+| T4 | Final 3-sentence About bio (or approve the draft). | Phase 5 |
+| T5 | Years for honors and certifications (Catch Log). | Phase 5 (hidden until filled) |
+| T6 | Tier (heavy / regular) and `enabled` for each tool. | Phase 6 |
+| T7 | SEA "What I'd change" next step. | Phase 7 |
+| T8 | Reply-time promise on Contact. | Phase 8 |
+| T9 | Optional `LAKE_TOKEN` (read-only PAT) to include private contribution counts. | Phase 9 |
