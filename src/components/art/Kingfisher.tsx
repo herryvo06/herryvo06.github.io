@@ -1,5 +1,14 @@
-import { useId, useLayoutEffect, useRef, useState } from "react";
-import { poseValues, transformOf, type KingfisherPose, type Rigged } from "./kingfisherRig";
+import { useId, useRef, useState } from "react";
+import { gsap, useGSAP } from "../../lib/gsap";
+import { useReducedMotion } from "../../lib/useReducedMotion";
+import {
+  mixPoses,
+  poseValues,
+  transformOf,
+  type KingfisherPose,
+  type PoseValues,
+  type Rigged,
+} from "./kingfisherRig";
 
 /**
  * Common kingfisher (Alcedo atthis), hand-built rigged SVG (DESIGN.md 5.1, 5.2).
@@ -30,15 +39,35 @@ export interface KingfisherProps {
   detail?: "full" | "simple";
   /** "tight" crops the viewBox to the bird for icons. */
   framing?: "scene" | "tight";
+  /** Idle life: blink, head tilts, feather shimmer (DESIGN.md 5.2). Off under reduced motion. */
+  idle?: boolean;
+  /** Seconds for a pose change; 0 jumps. */
+  duration?: number;
   /** Accessible name; without it the bird is decorative. */
   title?: string;
   className?: string;
+}
+
+/** Head-tilt pivot and eyelid hinge, in viewBox units. */
+const TILT_PIVOT = "114 62";
+const LID_HINGE = [134, 40.2] as const;
+const lidTransform = (closed: number) =>
+  `translate(${LID_HINGE[0]} ${LID_HINGE[1]}) scale(1 ${closed.toFixed(3)}) translate(${-LID_HINGE[0]} ${-LID_HINGE[1]})`;
+
+function applyPose(svg: SVGSVGElement, values: PoseValues) {
+  for (const el of svg.querySelectorAll<SVGGElement>("[data-part]")) {
+    const part = el.dataset.part as Rigged;
+    el.setAttribute("transform", transformOf(part, values[part]));
+    el.setAttribute("opacity", String(Math.round(values[part].o * 1000) / 1000));
+  }
 }
 
 export function Kingfisher({
   pose = "perched",
   detail = pose === "nav" ? "simple" : "full",
   framing = "scene",
+  idle = true,
+  duration = 0.6,
   title,
   className,
 }: KingfisherProps) {
@@ -49,17 +78,119 @@ export function Kingfisher({
   const svgRef = useRef<SVGSVGElement>(null);
   // React renders the first pose only; later poses are applied to the DOM so they can tween.
   const [initial] = useState(() => poseValues(pose));
+  const current = useRef<PoseValues>(initial);
+  const reduced = useReducedMotion();
 
-  useLayoutEffect(() => {
-    const svg = svgRef.current;
-    if (!svg) return;
-    const values = poseValues(pose);
-    for (const el of svg.querySelectorAll<SVGGElement>("[data-part]")) {
-      const part = el.dataset.part as Rigged;
-      el.setAttribute("transform", transformOf(part, values[part]));
-      el.setAttribute("opacity", String(values[part].o));
-    }
-  }, [pose]);
+  // Pose changes: tween every part from wherever it is now (DESIGN.md 6.1).
+  useGSAP(
+    () => {
+      const svg = svgRef.current;
+      if (!svg) return;
+      const from = current.current;
+      const to = poseValues(pose);
+      if (reduced || duration === 0) {
+        current.current = to;
+        applyPose(svg, to);
+        return;
+      }
+      const progress = { t: 0 };
+      gsap.to(progress, {
+        t: 1,
+        duration: pose === "dive" ? duration * 0.6 : duration,
+        ease: pose === "dive" ? "power3.in" : "power2.out",
+        onUpdate: () => {
+          current.current = mixPoses(from, to, progress.t);
+          applyPose(svg, current.current);
+        },
+      });
+    },
+    { dependencies: [pose, reduced, duration], scope: svgRef },
+  );
+
+  // Idle life: blink every 3–6 s, small head tilts, shimmer on the back.
+  // Loops pause while the tab is hidden or the bird is off-screen.
+  useGSAP(
+    () => {
+      const svg = svgRef.current;
+      if (!svg || !idle || reduced) return;
+      const lid = svg.querySelector<SVGElement>("[data-idle=lid]");
+      const tilt = svg.querySelector<SVGGElement>("[data-idle=tilt]");
+      const loops: gsap.core.Animation[] = [];
+
+      if (lid) {
+        const state = { closed: 0 };
+        const blink = gsap.timeline({ repeat: -1, repeatRefresh: true, delay: 1.5 });
+        blink
+          .to(state, {
+            closed: 1,
+            duration: 0.07,
+            ease: "power1.in",
+            onUpdate: () => lid.setAttribute("transform", lidTransform(state.closed)),
+          })
+          .to(state, {
+            closed: 0,
+            duration: 0.11,
+            ease: "power1.out",
+            onUpdate: () => lid.setAttribute("transform", lidTransform(state.closed)),
+          })
+          .to({}, { duration: () => gsap.utils.random(3, 6) });
+        loops.push(blink);
+      }
+
+      if (tilt) {
+        const state = { deg: 0 };
+        const tilts = gsap.timeline({ repeat: -1, repeatRefresh: true });
+        tilts
+          .to(state, {
+            deg: () => gsap.utils.random(-5, 6),
+            duration: () => gsap.utils.random(0.5, 0.9),
+            ease: "sine.inOut",
+            onUpdate: () =>
+              tilt.setAttribute("transform", `rotate(${state.deg.toFixed(2)} ${TILT_PIVOT})`),
+          })
+          .to({}, { duration: () => gsap.utils.random(1.6, 3.6) });
+        loops.push(tilts);
+      }
+
+      for (const name of ["stripe", "wing", "crown"]) {
+        const grad = svg.querySelector(`#${CSS.escape(id(name))}`);
+        if (!grad) continue;
+        loops.push(
+          gsap.fromTo(
+            grad,
+            { attr: { gradientTransform: "translate(-0.08 -0.06)" } },
+            {
+              attr: { gradientTransform: "translate(0.1 0.08)" },
+              duration: 3.4,
+              ease: "sine.inOut",
+              repeat: -1,
+              yoyo: true,
+            },
+          ),
+        );
+      }
+
+      let onScreen = true;
+      const sync = () => {
+        const run = onScreen && document.visibilityState !== "hidden";
+        for (const loop of loops) loop.paused(!run);
+      };
+      document.addEventListener("visibilitychange", sync);
+      const io =
+        typeof IntersectionObserver === "undefined"
+          ? null
+          : new IntersectionObserver(([entry]) => {
+              onScreen = entry.isIntersecting;
+              sync();
+            });
+      io?.observe(svg);
+      return () => {
+        document.removeEventListener("visibilitychange", sync);
+        io?.disconnect();
+      };
+    },
+    { dependencies: [idle, reduced], scope: svgRef },
+  );
 
   const rig = (part: Rigged) => ({
     "data-part": part,
@@ -205,76 +336,87 @@ export function Kingfisher({
         </g>
 
         <g {...rig("head")}>
-          <path d={HEAD} fill={url("crown")} />
-          <g clipPath={url("head-clip")}>
-            <path d={NAPE_SHADE} fill={C.blueNight} opacity="0.45" />
-            <path d={NECK_PATCH} fill={C.white} />
-            <path d={CHEEK} fill={url("breast")} />
-            <path d={MOUSTACHE} fill={C.blueDeep} />
-            <path d={THROAT} fill={C.white} />
-            {full && (
-              <g
-                fill="none"
-                stroke={C.cyan}
-                strokeOpacity="0.42"
-                strokeWidth="0.9"
-                strokeLinecap="round"
-              >
-                {CROWN_BARS.map((d, i) => (
-                  <path key={i} d={d} />
-                ))}
-              </g>
-            )}
-            <path d={EYE_MASK} fill={C.blueDeep} opacity="0.75" />
-            <path d={LORES} fill={C.orange} />
-            <rect x="96" y="22" width="60" height="50" fill={url("rim")} />
-          </g>
-
-          <g {...rig("eye")}>
-            <circle cx="134" cy="44" r="3.5" fill="#0B1622" />
-            <circle cx="134" cy="44" r="2.8" fill="#1A0E08" />
-            <circle cx="135" cy="43" r="0.95" fill="#FFFFFF" />
-            {full && <circle cx="133" cy="45.1" r="0.4" fill="#FFFFFF" opacity="0.55" />}
-          </g>
-
-          <g {...rig("beak")}>
-            {/* Held fish sits behind both mandibles, so the beak reads as clamping it. */}
-            <g {...rig("fish")}>
-              <circle cx="175" cy="51" r="20" fill={url("fish-glow")} />
-              <g transform="translate(175 51) rotate(68) scale(1.55)">
-                <path d={FISH_TAIL} fill="#E8A92A" />
-                <path d={FISH_BODY} fill={url("fish")} />
-                <path d={FISH_FIN} fill="#E8A92A" opacity="0.9" />
-                <path
-                  d={FISH_SHEEN}
+          <g data-idle="tilt">
+            <path d={HEAD} fill={url("crown")} />
+            <g clipPath={url("head-clip")}>
+              <path d={NAPE_SHADE} fill={C.blueNight} opacity="0.45" />
+              <path d={NECK_PATCH} fill={C.white} />
+              <path d={CHEEK} fill={url("breast")} />
+              <path d={MOUSTACHE} fill={C.blueDeep} />
+              <path d={THROAT} fill={C.white} />
+              {full && (
+                <g
                   fill="none"
-                  stroke="#FFF6D6"
-                  strokeOpacity="0.8"
-                  strokeWidth="0.7"
+                  stroke={C.cyan}
+                  strokeOpacity="0.42"
+                  strokeWidth="0.9"
+                  strokeLinecap="round"
+                >
+                  {CROWN_BARS.map((d, i) => (
+                    <path key={i} d={d} />
+                  ))}
+                </g>
+              )}
+              <path d={EYE_MASK} fill={C.blueDeep} opacity="0.75" />
+              <path d={LORES} fill={C.orange} />
+              <rect x="96" y="22" width="60" height="50" fill={url("rim")} />
+            </g>
+
+            <g {...rig("eye")}>
+              <circle cx="134" cy="44" r="3.5" fill="#0B1622" />
+              <circle cx="134" cy="44" r="2.8" fill="#1A0E08" />
+              <circle cx="135" cy="43" r="0.95" fill="#FFFFFF" />
+              {full && <circle cx="133" cy="45.1" r="0.4" fill="#FFFFFF" opacity="0.55" />}
+              <ellipse
+                data-idle="lid"
+                cx="134"
+                cy="44"
+                rx="4"
+                ry="3.9"
+                fill={C.blueDeep}
+                transform={lidTransform(0)}
+              />
+            </g>
+
+            <g {...rig("beak")}>
+              {/* Held fish sits behind both mandibles, so the beak reads as clamping it. */}
+              <g {...rig("fish")}>
+                <circle cx="175" cy="51" r="20" fill={url("fish-glow")} />
+                <g transform="translate(175 51) rotate(68) scale(1.55)">
+                  <path d={FISH_TAIL} fill="#E8A92A" />
+                  <path d={FISH_BODY} fill={url("fish")} />
+                  <path d={FISH_FIN} fill="#E8A92A" opacity="0.9" />
+                  <path
+                    d={FISH_SHEEN}
+                    fill="none"
+                    stroke="#FFF6D6"
+                    strokeOpacity="0.8"
+                    strokeWidth="0.7"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="5.6" cy="-0.9" r="0.85" fill="#3A2A05" />
+                </g>
+              </g>
+              <path d={BEAK_LOWER} fill={C.beak} />
+              <path d={BEAK_UPPER} fill={url("beak")} />
+              <path
+                d={BEAK_GAPE}
+                fill="none"
+                stroke="#000000"
+                strokeOpacity="0.7"
+                strokeWidth="0.7"
+              />
+              {full && (
+                <path
+                  d={BEAK_RIDGE}
+                  fill="none"
+                  stroke="#9AA3B2"
+                  strokeOpacity="0.5"
+                  strokeWidth="0.8"
                   strokeLinecap="round"
                 />
-                <circle cx="5.6" cy="-0.9" r="0.85" fill="#3A2A05" />
-              </g>
+              )}
             </g>
-            <path d={BEAK_LOWER} fill={C.beak} />
-            <path d={BEAK_UPPER} fill={url("beak")} />
-            <path
-              d={BEAK_GAPE}
-              fill="none"
-              stroke="#000000"
-              strokeOpacity="0.7"
-              strokeWidth="0.7"
-            />
-            {full && (
-              <path
-                d={BEAK_RIDGE}
-                fill="none"
-                stroke="#9AA3B2"
-                strokeOpacity="0.5"
-                strokeWidth="0.8"
-                strokeLinecap="round"
-              />
-            )}
           </g>
         </g>
       </g>

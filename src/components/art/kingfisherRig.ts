@@ -113,3 +113,21 @@ export function transformOf(part: Rigged, t: PartTransform): string {
     `scale(${r(t.sx)} ${r(t.sy)}) rotate(${-a}) translate(${-cx} ${-cy})`
   );
 }
+
+/** Linear blend of two poses, t in [0, 1]. */
+export function mixPoses(a: PoseValues, b: PoseValues, t: number): PoseValues {
+  const out = {} as PoseValues;
+  for (const part of RIGGED) {
+    const p = a[part];
+    const q = b[part];
+    out[part] = {
+      r: p.r + (q.r - p.r) * t,
+      x: p.x + (q.x - p.x) * t,
+      y: p.y + (q.y - p.y) * t,
+      sx: p.sx + (q.sx - p.sx) * t,
+      sy: p.sy + (q.sy - p.sy) * t,
+      o: p.o + (q.o - p.o) * t,
+    };
+  }
+  return out;
+}
