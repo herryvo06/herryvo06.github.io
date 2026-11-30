@@ -1,5 +1,5 @@
 import { ui, type Site } from "../../content/site";
-import ArtSlot from "../ui/ArtSlot";
+import { FishSilhouette } from "../art/FishSilhouette";
 
 type Project = Site["projects"][number];
 
@@ -25,7 +25,11 @@ export default function FishCard({
         gold ? "border-metal-gold/60 shadow-[0_0_32px_-12px_var(--gold-glow)]" : ""
       }`}
     >
-      <ArtSlot name="fish-silhouette" compact className="absolute top-4 right-4" />
+      <FishSilhouette
+        variant={gold ? "gold" : "silver"}
+        width={60}
+        className="absolute top-6 right-6"
+      />
       <h3 id={`card-${project.id}`} className="pr-16 text-2xl">
         {project.name}
       </h3>
