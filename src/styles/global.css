@@ -62,8 +62,71 @@
   }
 }
 
+/* Section motifs (DESIGN.md 4.4, 8.2). Loops are switched off under reduced motion below. */
+@keyframes ripple {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.ripple-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid var(--kf-blue);
+  animation: ripple 4s ease-out infinite;
+}
+.ripple-ring-late {
+  animation-delay: 2s;
+}
+.float-bob {
+  animation: bob 3s ease-in-out infinite;
+}
+
+/* Isometric calendar blocks rise in once, staggered by week (DESIGN.md 8.5). */
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.iso-calendar .iso-day {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.iso-calendar[data-in="false"] .iso-day {
+  opacity: 0;
+}
+.iso-calendar[data-in="true"][data-animate="true"] .iso-day {
+  animation: rise 0.5s ease-out both;
+  animation-delay: var(--d, 0ms);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .ripple-ring,
+  .float-bob {
+    animation: none;
+  }
+  .ripple-ring {
+    opacity: 0.3;
+    transform: scale(0.96);
   }
 }
