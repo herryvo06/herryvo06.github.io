@@ -54,7 +54,7 @@ export const FISH_PALETTES: Record<FishSpecies | "gold", FishPalette> = {
     fin: "#FFB938",
     finEdge: "#FFE08A",
     line: "#FFF8DD",
-    finOpacity: [0.95, 0.7],
+    finOpacity: [1, 0.86],
   },
 };
 
