@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Kingfisher } from "../components/art/Kingfisher";
 import { KINGFISHER_POSES, type KingfisherPose } from "../components/art/kingfisherRig";
+import { DicksonFish } from "../components/art/DicksonFish";
+import { Fish, type FishSpecies } from "../components/art/Fish";
+import { GoldenFish } from "../components/art/GoldenFish";
+import { LURE_EYE, Lure } from "../components/art/Lure";
+import { Rod } from "../components/art/Rod";
+import { ROD_PERCH_T, ROD_VIEWBOX, rodPoint, rodTip } from "../components/art/rodGeometry";
 
 /**
  * Dev-only art gallery for Herry's approval (DESIGN.md 5.6). Never routed in production,
@@ -55,10 +61,62 @@ function Stage({
   );
 }
 
+const SPECIES: FishSpecies[] = ["slim", "round", "long"];
+
+/** Rod, perched kingfisher, line and lure together, to judge proportions before the hero. */
+function Rig({ bend, idle }: { bend: number; idle: boolean }) {
+  const perch = rodPoint(ROD_PERCH_T, bend);
+  const tip = rodTip(bend);
+  const { width: W, height: H } = ROD_VIEWBOX;
+  // Kingfisher box: 22% of the rig width, feet at (96, 124) of its 240×180 viewBox.
+  const kfW = 0.22 * W;
+  const kfH = kfW * 0.75;
+  const lureSize = 34;
+  const lure = { x: tip.x - 14, y: H + 70 };
+  return (
+    <div className={`relative overflow-hidden rounded-(--radius-card) ${DARK_WATER}`}>
+      <svg viewBox={`0 0 ${W} ${H + 130}`} className="block w-full" aria-hidden>
+        <path
+          d={`M${tip.x} ${tip.y} Q ${tip.x - 2} ${(tip.y + lure.y) / 2} ${lure.x} ${lure.y - lureSize / 2 + LURE_EYE.y * (lureSize / 40)}`}
+          stroke="#C7D1DB"
+          strokeOpacity="0.8"
+          strokeWidth="1"
+          fill="none"
+        />
+        <foreignObject x={0} y={0} width={W} height={H}>
+          <Rod bend={bend} className="block h-full w-full" />
+        </foreignObject>
+        <foreignObject
+          x={perch.x - (96 / 240) * kfW}
+          y={perch.y - (124 / 180) * kfH}
+          width={kfW}
+          height={kfH}
+        >
+          <Kingfisher
+            pose={bend > 0.5 ? "alert" : "perched"}
+            idle={idle}
+            className="block h-full w-full"
+          />
+        </foreignObject>
+        <foreignObject
+          x={lure.x - lureSize / 2}
+          y={lure.y - lureSize / 2}
+          width={lureSize}
+          height={lureSize}
+        >
+          <Lure idle={idle} className="block h-full w-full" />
+        </foreignObject>
+      </svg>
+    </div>
+  );
+}
+
 export default function Preview() {
   const [pose, setPose] = useState<KingfisherPose>("perched");
   const [idle, setIdle] = useState(true);
   const [playing, setPlaying] = useState(false);
+  const [swimming, setSwimming] = useState(true);
+  const [bend, setBend] = useState(0);
   const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -145,6 +203,98 @@ export default function Preview() {
           <figure className="text-center">
             <Kingfisher pose="nav" framing="tight" idle={idle} className="w-18" />
             <figcaption className="depth-tag mt-2">nav · 72px</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <h2 className="mt-24 text-h2">Phase 2 · Fish, rod, lure</h2>
+      <label className="mt-4 flex items-center gap-2 text-sm text-ink-muted">
+        <input type="checkbox" checked={swimming} onChange={(e) => setSwimming(e.target.checked)} />
+        Swimming (tail wag, body sway, fins, Dickson light trail)
+      </label>
+
+      <section aria-labelledby="fish" className="mt-10">
+        <h3 id="fish" className="text-2xl">
+          Ordinary fish · slim, round, long
+        </h3>
+        {[DARK_WATER, LIGHT].map((background) => (
+          <div key={background} className="mt-6 grid grid-cols-3 gap-6">
+            {SPECIES.map((sp) => (
+              <figure key={sp}>
+                <div className={`rounded-(--radius-card) p-10 ${background}`}>
+                  <Fish species={sp} swimming={swimming} className="w-full" />
+                </div>
+                <figcaption className="depth-tag mt-2">{sp}</figcaption>
+              </figure>
+            ))}
+          </div>
+        ))}
+      </section>
+
+      <section aria-labelledby="golden" className="mt-16">
+        <h3 id="golden" className="text-2xl">
+          Golden fish
+        </h3>
+        {[DARK_WATER, LIGHT].map((background) => (
+          <div key={background} className="mt-6 grid grid-cols-3 gap-6">
+            {SPECIES.map((sp) => (
+              <figure key={sp}>
+                <div className={`rounded-(--radius-card) p-10 ${background}`}>
+                  <GoldenFish species={sp} swimming={swimming} className="w-full" />
+                </div>
+                <figcaption className="depth-tag mt-2">golden · {sp}</figcaption>
+              </figure>
+            ))}
+          </div>
+        ))}
+      </section>
+
+      <section aria-labelledby="dickson" className="mt-16">
+        <h3 id="dickson" className="text-2xl">
+          Dickson golden fish · golden spiral on the flank, light trail
+        </h3>
+        <div className="mt-6 grid grid-cols-2 gap-6">
+          {[DARK_WATER, LIGHT].map((background) => (
+            <div key={background} className={`rounded-(--radius-card) px-16 py-14 ${background}`}>
+              <DicksonFish swimming={swimming} className="w-full" />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="rod" className="mt-16">
+        <h3 id="rod" className="text-2xl">
+          Rod, line, lure, kingfisher together
+        </h3>
+        <label className="mt-4 flex items-center gap-3 text-sm text-ink-muted">
+          Rod bend
+          <input
+            type="range"
+            min={0}
+            max={1}
+            step={0.01}
+            value={bend}
+            onChange={(e) => setBend(Number(e.target.value))}
+          />
+          <span className="font-mono tabular">{bend.toFixed(2)}</span>
+        </label>
+        <div className="mt-6">
+          <Rig bend={bend} idle={idle} />
+        </div>
+        <div className="mt-6 grid grid-cols-4 gap-6">
+          {[DARK_WATER, LIGHT].map((background) => (
+            <figure key={background}>
+              <div className={`flex justify-center rounded-(--radius-card) p-8 ${background}`}>
+                <Lure idle={idle} className="w-32" />
+              </div>
+              <figcaption className="depth-tag mt-2">lure</figcaption>
+            </figure>
+          ))}
+          <figure className="col-span-2">
+            <div className={`rounded-(--radius-card) p-6 ${LIGHT}`}>
+              <Rod bend={bend} className="w-full" />
+            </div>
+            <figcaption className="depth-tag mt-2">rod on light</figcaption>
           </figure>
         </div>
       </section>
