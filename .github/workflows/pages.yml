@@ -2,9 +2,6 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-  # Daily rebuild after the profile-repo pipeline refreshes Gold at 06:00 UTC (DESIGN.md 10.4).
-  schedule:
-    - cron: "0 7 * * *"
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,25 +11,19 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: node scripts/fetch_github_data.mjs
-      - run: npm run lint
-      - run: npm test -- --run
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: dist }
   deploy:
-    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+      # No build step: publish only the site files, not README or CLAUDE.md.
+      - run: |
+          mkdir _site
+          cp -R index.html photos certs ./*.pdf _site/
+          if [ -f CNAME ]; then cp CNAME _site/; fi
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
       - id: deployment
         uses: actions/deploy-pages@v4
