@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://herryvo06.github.io/sitemap.xml
